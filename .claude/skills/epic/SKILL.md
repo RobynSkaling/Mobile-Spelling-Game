@@ -43,6 +43,7 @@ npm run smoke:layout -- --dist <scratch>/web --shots <scratch>/shots
 - For every screen the epic adds or changes, take headless Chrome screenshots at 375×667 (plus 320×568 if layout-sensitive) and **look at them** with Read. Fix anything clipped, overlapping, ugly or unreadable, then reshoot.
 - Script the key user flows end to end in headless Chrome where practical (as Epics 30–32 did), and note the check count.
 - Note the test count before and after.
+- **Native check for gestures, navigation or platform APIs.** Web checks miss these: Bee Line touch and the Exit crash both passed on web. If the epic touches any of them, start `npx expo start --lan` in the background and request the Android bundle (`/node_modules/expo-router/entry.bundle?platform=android&dev=true`) to confirm it builds. Then give the user the `exp://<LAN IP>:8081` URL and a QR code (`qrcode-terminal`, small) and ask them to check the specific behaviour on their phone before you write "done". Watch the server log for runtime errors while they test.
 
 ## 5. Review
 
