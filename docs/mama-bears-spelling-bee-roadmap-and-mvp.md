@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–32 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports). See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–32 and 37 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones). See [work-log.md](./work-log.md). What remains:
 
-- **Fixes from the first phone test (top priority):** Bee Line touch (Epic 37), the Exit crash and navigation (Epic 38), child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
+- **Fixes from the first phone test (top priority):** the Exit crash and navigation (Epic 38), child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 
@@ -116,68 +116,22 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–32 | — | Done. See work-log.md |
-| 1 | **37 — Fix Bee Line touch on phones (P0)** | — | Game can't be played on a phone |
-| 2 | **38 — Fix Exit crash, simplify navigation (P0)** | — | Exit throws on phone; can run alongside 37 |
-| 3 | 39 — Child setup feedback & adding more children | — | |
-| 4 | 40 — Your lists first, How to Play Bee Line | — | Small; after 37 so the instructions match the controls |
-| 5 | 33 — Age-based grace days | 30 (done) | |
-| 6 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 7 | 35 — Holiday sticker collections | 34 | |
-| 8 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–32, 37 | — | Done. See work-log.md |
+| 1 | **38 — Fix Exit crash, simplify navigation (P0)** | — | Exit throws on phone |
+| 2 | 39 — Child setup feedback & adding more children | — | |
+| 3 | 40 — Your lists first, How to Play Bee Line | — | Small |
+| 4 | 33 — Age-based grace days | 30 (done) | |
+| 5 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 6 | 35 — Holiday sticker collections | 34 | |
+| 7 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 
 ---
 
 ### Phase 3b — Fixes from the First Phone Test (do these first)
 
-The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These four epics come **before Epics 33–36**. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
+The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epic 37 (Bee Line touch) is done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 37 — Fix Bee Line Touch on Phones (P0)
-
-#### Objective
-
-Bee Line doesn't respond to touch on a real phone, so the game can't be played. Honey Pot Flick, which also uses drag gestures, works on the same phone. Find the cause, fix it in every mode, and add a check so this can't ship broken again without anyone noticing.
-
-#### What's Wrong (Reported)
-
-- On a phone, touching the Bee Line letter tiles does nothing. It passed every check in the web build (Epics 19.5, 21, 23, 29), so the problem is specific to native.
-- Suspects found by reading the code. Confirm or rule out each one; don't assume:
-  1. **Gesture objects are re-created on every render.** `BeeLineScreen.tsx` builds a new `Gesture.Pan()` inline for the head and for each tile on every render. On native, react-native-gesture-handler can drop or reset a gesture whose object changes mid-touch. The screen re-renders often (timers, animations, score). Honey Pot Flick's tiles render far less often.
-  2. **Coordinate mismatch.** Tile positions come from `measureInWindow` on the field, and the touch uses `event.absoluteX/absoluteY`. On Android with edge-to-edge and a translucent status bar these can disagree by the status-bar height, so every touch "misses" its tile.
-  3. **A view covering the field** (fuse, overlays, the score popup or the bee rider) intercepting touches on native, where `pointerEvents` behaves differently from web.
-  4. **Easy mode (tap):** check whether the `Pressable` tiles respond. If Easy works and Hard and above don't, the cause is the pan gestures.
-
-#### User Story
-
-As a child, I want to touch and steer the letters in Bee Line on my phone, so I can actually play it.
-
-#### Acceptance Criteria
-
-- On a real Android phone (Expo Go), all four modes are playable start to finish: Easy (tap letters in order), and Hard, Crazy! and Impossible!! (drag the first letter and steer the snake through the rest).
-- Wrong-order and wrong-letter mistakes, the scatter, the timeout firework and the next-word flow all still work on the phone.
-- The cause is written down in the notes, and the suspects above are each marked confirmed or ruled out.
-- A regression guard: a unit test for any coordinate-conversion fix, and stable (memoised) gesture objects if suspect 1 is the cause.
-- Honey Pot Flick still works (no shared-code regressions).
-- Web build and `npm run smoke:layout` still pass.
-
-#### Tasks
-
-- Reproduce on the phone through the dev server and add temporary logging of gesture start and update coordinates against tile positions.
-- Fix the cause or causes. Likely fixes: build gestures once with `useMemo` (or a per-tile component that owns its gesture), and convert touch coordinates into the same frame as the tile positions.
-- Add the regression tests.
-- Remove the temporary logging.
-
-#### Open Questions
-
-- None for product. Engineering needs the product owner's phone for the final check, so batch it with Epic 38's checks.
-
-#### Depends On
-
-Nothing. Do this first.
 
 ---
 

@@ -1809,3 +1809,72 @@ Verification:
 Not met or left out: nothing in the acceptance criteria. Not done: real-device testing, time spent practising (needs session end times), and an e2e check of the "viewed child is also the loaded child" branch of Clear/Tricky actions (it goes through the existing store methods).
 
 ---
+
+---
+
+### Epic 37 — Fix Bee Line Touch on Phones (P0)
+
+#### Objective
+
+Bee Line doesn't respond to touch on a real phone, so the game can't be played. Honey Pot Flick, which also uses drag gestures, works on the same phone. Find the cause, fix it in every mode, and add a check so this can't ship broken again without anyone noticing.
+
+#### What's Wrong (Reported)
+
+- On a phone, touching the Bee Line letter tiles does nothing. It passed every check in the web build (Epics 19.5, 21, 23, 29), so the problem is specific to native.
+- Suspects found by reading the code. Confirm or rule out each one; don't assume:
+  1. **Gesture objects are re-created on every render.** `BeeLineScreen.tsx` builds a new `Gesture.Pan()` inline for the head and for each tile on every render. On native, react-native-gesture-handler can drop or reset a gesture whose object changes mid-touch. The screen re-renders often (timers, animations, score). Honey Pot Flick's tiles render far less often.
+  2. **Coordinate mismatch.** Tile positions come from `measureInWindow` on the field, and the touch uses `event.absoluteX/absoluteY`. On Android with edge-to-edge and a translucent status bar these can disagree by the status-bar height, so every touch "misses" its tile.
+  3. **A view covering the field** (fuse, overlays, the score popup or the bee rider) intercepting touches on native, where `pointerEvents` behaves differently from web.
+  4. **Easy mode (tap):** check whether the `Pressable` tiles respond. If Easy works and Hard and above don't, the cause is the pan gestures.
+
+#### User Story
+
+As a child, I want to touch and steer the letters in Bee Line on my phone, so I can actually play it.
+
+#### Acceptance Criteria
+
+- On a real Android phone (Expo Go), all four modes are playable start to finish: Easy (tap letters in order), and Hard, Crazy! and Impossible!! (drag the first letter and steer the snake through the rest).
+- Wrong-order and wrong-letter mistakes, the scatter, the timeout firework and the next-word flow all still work on the phone.
+- The cause is written down in the notes, and the suspects above are each marked confirmed or ruled out.
+- A regression guard: a unit test for any coordinate-conversion fix, and stable (memoised) gesture objects if suspect 1 is the cause.
+- Honey Pot Flick still works (no shared-code regressions).
+- Web build and `npm run smoke:layout` still pass.
+
+#### Tasks
+
+- Reproduce on the phone through the dev server and add temporary logging of gesture start and update coordinates against tile positions.
+- Fix the cause or causes. Likely fixes: build gestures once with `useMemo` (or a per-tile component that owns its gesture), and convert touch coordinates into the same frame as the tile positions.
+- Add the regression tests.
+- Remove the temporary logging.
+
+#### Open Questions
+
+- None for product. Engineering needs the product owner's phone for the final check, so batch it with Epic 38's checks.
+
+#### Depends On
+
+Nothing. Do this first.
+
+#### Revised: Implemented
+
+**Cause (found on the product owner's Android phone, with temporary logging streamed to the dev-server log):**
+- On Android in Expo Go (edge-to-edge), window measurements and touch coordinates disagree by a constant ~40–50pt. The game container measured at `y = -37`, and a tap landing 12pt inside the **N** tile's top edge was placed ~50pt away from where the measurements put it.
+- **Easy mode** uses `Pressable` tiles. Pressable uses those measurements to decide whether the finger is still on the tile when it lifts. With the offset, any tiny finger movement counted as "slid off", so it cancelled the press: the log showed `pressIn`/`pressOut` on N but `onPress` never fired. On web the two coordinate systems agree, which is why every web check passed.
+- **Hard and above** were fine. The first touch resolves without coordinates, and steering only uses finger *movement* (`stepSteering` deltas), so a constant offset cancels out. The product owner confirmed Hard drags correctly on the phone.
+
+**Suspects from the spec:**
+1. Gesture objects re-created every render: **ruled out** (Hard works on the phone).
+2. Coordinate mismatch: **confirmed** (the cause, as above).
+3. A view covering the field: **ruled out** (touches reached the tile's own Pressable).
+4. Easy tap vs. pan: **confirmed** that only Easy was broken.
+
+**What landed:**
+- `BeeLineScreen.tsx`: Easy tiles collect on `onPressIn` (touch-down) instead of `onPress`, with a comment explaining why. Touch-down doesn't depend on the measurement check, and an instant pickup suits small children.
+- `snake-trail.test.ts`: a regression test showing steering produces identical head positions whatever constant offset the finger coordinates carry (−37.33 and +51 vs 0). If anyone later converts drag input through absolute window coordinates, it fails.
+- The temporary `[BL-DIAG]` logging was removed.
+
+**Verification:** `npm test` 257 → 258 passing. `npx tsc --noEmit` clean. Web export builds, and `npm run smoke:layout` passes at all three sizes and in all modes. `/code-review` (low) found nothing. **Phone (Android, Expo Go):** the product owner confirmed Easy taps now collect letters, and Hard drag works.
+
+**Judgment call:** Easy stays snake-free (tap → letter flies to the word strip), as specified in Epic 14. The product owner expected a snake in Easy at first. Whether Easy should get a gentle snake is recorded as an open product question, not changed here.
+
+Not met or left out: nothing in the acceptance criteria except the full phone replay of Crazy!/Impossible!! (mistakes, scatter, timeout firework) and a fresh Honey Pot Flick pass, which were not re-tested by hand after the fix. The fix touched neither, but they're carried to tech debt. Not done: fixing the underlying Android measurement offset app-wide (see tech debt: it may also shift Honey Pot Flick's aim).

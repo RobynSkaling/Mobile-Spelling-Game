@@ -162,3 +162,32 @@ describe('head steering', () => {
     assert.ok(head.x < bounds.maxX + 1e-9);
   });
 });
+
+describe('stepSteering with an offset finger coordinate frame (Epic 37)', () => {
+  // On Android (Expo Go, edge-to-edge) touch coordinates and window measurements disagree by a
+  // constant ~40-50pt. Steering must only use finger *movement*, so that offset can never move the
+  // head. If this fails, Bee Line's Hard+ drag will be off by the status-bar height on phones.
+  it('moves the head identically whatever constant offset the finger coordinates carry', () => {
+    const options = { leadPx: 30, rampPx: 60, bounds: { minX: 0, maxX: 1000, minY: 0, maxY: 1000 } };
+    const path = [
+      { x: 0, y: 0 },
+      { x: 12, y: 5 },
+      { x: 30, y: 18 },
+      { x: 55, y: 40 },
+      { x: 70, y: 90 },
+    ];
+    const run = (offsetY: number) => {
+      let state = beginSteering({ x: 200, y: 200 }, { x: path[0].x, y: path[0].y + offsetY });
+      const heads = [];
+      for (const point of path.slice(1)) {
+        const step = stepSteering(state, { x: point.x, y: point.y + offsetY }, options);
+        state = step.state;
+        heads.push(step.head);
+      }
+      return heads;
+    };
+
+    assert.deepEqual(run(-37.33), run(0));
+    assert.deepEqual(run(51), run(0));
+  });
+});

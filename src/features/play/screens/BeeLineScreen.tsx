@@ -1017,7 +1017,12 @@ export function BeeLineScreen() {
                       key={tile.id}
                       testID={`bee-line-tile-${tile.id}`}
                       style={[styles.tileWrapper, styles.tapTarget, { left, top, width: tapSize, height: tapSize }]}
-                      onPress={() => handleTilePress(tile)}
+                      // Collect on touch-down, not on release (Epic 37). On Android (Expo Go, edge-to-edge)
+                      // the window measurements Pressable uses for its "is the finger still on me" check
+                      // disagree with touch coordinates by ~40-50pt, so the slightest finger movement made
+                      // Pressable cancel the press and onPress never fired. onPressIn doesn't depend on that
+                      // check, and an instant pickup also feels snappier for small children.
+                      onPressIn={() => handleTilePress(tile)}
                     >
                       <Animated.View style={mistakeTileStyle(tile.id)}>
                         <HexTile testID={`bee-line-hex-${tile.id}`} letter={tile.letter} size={tileSize} />

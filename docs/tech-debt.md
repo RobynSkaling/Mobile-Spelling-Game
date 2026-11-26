@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–32, 2026-11-25.
+Last full sweep: Epics 1–32 and 37, 2026-11-25.
 
 ---
 
@@ -16,7 +16,7 @@ Last full sweep: Epics 1–32, 2026-11-25.
 None of this can be done in the web build. Batch it into one session on a phone (plus a tablet, if you have one).
 
 - [ ] **Honey Pot Flick on a notch phone:** safe-area padding, real-finger flicking, and the 36–45px tiles in Crazy!/Impossible!!. Wrong-letter, miss, steal and villain paths haven't been replayed by hand end to end. *(Epic 28)* **2026-11-25 phone test (Android):** "worked pretty good". Still worth checking the small tiles in Crazy!/Impossible!! specifically.
-- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? Scatter, timeout firework, villain and score-popup visuals haven't been replayed by hand. *(Epic 29)* **2026-11-25 phone test:** touch doesn't work at all, so this is now **Epic 37**. Re-check these after it lands.
+- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epic 29)* **Update:** touch works on Android since Epic 37 (Easy taps and Hard drag confirmed). Still to replay by hand: Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, villain and score-popup visuals. *(Epics 29, 37)*
 - [ ] **Bee Line at 320×568, Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
 - [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
 - [ ] **Parent PIN pad and child forms** with a phone keyboard and notch. Tablet screenshots of the new parent screens. *(Epic 30)*
@@ -50,6 +50,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 
 ## 4. Code and UX follow-ups
 
+- [ ] **Android measurement offset (app-wide).** In Expo Go on Android (edge-to-edge), `measureInWindow` disagrees with touch coordinates by ~40–50pt (the container measured at `y = -37`). Bee Line no longer depends on it (Easy collects on touch-down; Hard+ steering uses finger movement only). But **Honey Pot Flick** converts the flick release point with `toContainerRelative(absoluteX/Y, containerBounds)` and compares it with pot bounds from `measureInWindow`, so its aim may be shifted. It played well on the phone, likely because the pot is big. Check whether flicks just above or below the pot are judged wrongly; if so, measure the offset once and correct it in one helper. *(Epic 37)*
 - [ ] **Bee Line emoji and fuse get clipped at the top edge** when the snake head is on the top row (the field's `overflow: hidden`; the bee rider is at `top: -18`, the fuse at `-34px`). *(Epics 19, 23, 29)*
 - [ ] **No caption when a voice clip plays:** when a recorded praise clip plays, the celebration card shows no text (TTS shows a caption). It can't happen today because no clips are registered. Fix: add a caption string per clip in `character-audio.ts`. *(Epic 11)*
 - [ ] **Mama Bear doesn't react to a Honey Pot Flick miss**, despite what architecture 26.8 and Epic 24's text say (`rejectPot` only triggers the villain). Decide whether she should. *(Epic 24)*
@@ -62,6 +63,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 
 ## 5. Open product/UX decisions
 
+- [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions (Epic 40) make the difference obvious. *(Epic 37)*
 - [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
 - [ ] **A dedicated `Heckling` animation state**, or is `Challenging` enough for Bee Line villains? Decide once real art exists. *(Epic 24)*
 - [ ] **Do villains ever get an active mechanic in Bee Line?** Deferred until the mistake/timer tone is playtested with kids. *(Epic 24)*
