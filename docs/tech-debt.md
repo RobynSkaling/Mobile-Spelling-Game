@@ -13,15 +13,32 @@ Last full sweep: Epics 1–32 and 37, 2026-11-25.
 
 ## 1. Real-device testing (owed by the product owner)
 
-None of this can be done in the web build. Batch it into one session on a phone (plus a tablet, if you have one).
+None of this can be done in the web build. Batch it into one session on a phone (plus a tablet, if you have one). When a check is done, tick it and record the date, device and result here. Don't delete it.
 
-- [ ] **Honey Pot Flick on a notch phone:** safe-area padding, real-finger flicking, and the 36–45px tiles in Crazy!/Impossible!!. Wrong-letter, miss, steal and villain paths haven't been replayed by hand end to end. *(Epic 28)* **2026-11-25 phone test (Android):** "worked pretty good". Still worth checking the small tiles in Crazy!/Impossible!! specifically.
-- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epic 29)* **Update:** touch works on Android since Epic 37 (Easy taps and Hard drag confirmed). Still to replay by hand: Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, villain and score-popup visuals. *(Epics 29, 37)*
-- [ ] **Bee Line at 320×568, Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
+### Done
+
+**2026-11-25: Android phone, Expo Go (first phone test, plus the Epic 37 re-test)**
+
+- [x] **Honey Pot Flick:** real-finger flicking works; "worked pretty good". *(Epic 28)*
+- [x] **Bee Line touch:** found broken, fixed in Epic 37, re-tested. Easy taps collect letters and Hard drag steers the snake. *(Epics 29, 37)*
+- [x] **Parent setup:** PIN pad and child form used with the phone keyboard. They work, but the form gave too little feedback and setup assumed one child, which led to **Epic 39**. *(Epic 30)*
+- [x] **Word lists:** add, edit and delete lists and words all work. Request to show your own lists first led to **Epic 40**. *(Epic 31)*
+- [x] **Parent View reports:** "looked great". *(Epic 32)*
+- [x] **Instructions screen:** looks good. Request for a Bee Line section led to **Epic 40**.
+- [x] **Exit button:** found an uncaught exception on the phone, which led to **Epic 38**.
+
+### Still to check
+
+Android only so far; nothing has been tried on an iPhone or a tablet yet.
+
+- [ ] **iPhone pass:** repeat the core flows (setup, both games, word lists, Parent View) on iOS.
+- [ ] **Honey Pot Flick details:** the small 36–45px tiles in Crazy!/Impossible!!, safe-area padding on a notch phone, and the wrong-letter, miss, steal and villain paths replayed by hand. Also watch whether flicks landing just above or below the pot are judged wrongly (Android measurement offset; see section 4). *(Epics 28, 37)*
+- [ ] **Bee Line details:** Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, and villain and score-popup visuals. Can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epics 29, 37)*
+- [ ] **Bee Line at 320×568 (a small phone), Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
+- [ ] **Bee Line snake feel-tuning:** `HEAD_PICKUP_RADIUS_PX` (0.75 × tile) and `TRAIL_SEGMENT_SPACING_PX` (0.6 × tile) need a playtest with a child. *(Epic 19.5)*
 - [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
-- [ ] **Parent PIN pad and child forms** with a phone keyboard and notch. Tablet screenshots of the new parent screens. *(Epic 30)*
+- [ ] **Tablet screenshots** of the parent and family screens. *(Epic 30)*
 - [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
-- [ ] **Bee Line snake feel-tuning:** `HEAD_PICKUP_RADIUS_PX` (0.75 × tile) and `TRAIL_SEGMENT_SPACING_PX` (0.6 × tile) have never been playtested. *(Epic 19.5)*
 - [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
 - [ ] **Audio on a real device:** music loop, rate ramp and stop behaviour. Blocked until real audio files exist. *(Epics 20, 22, 23)*
 

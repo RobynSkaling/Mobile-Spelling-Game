@@ -53,7 +53,7 @@ npm run smoke:layout -- --dist <scratch>/web --shots <scratch>/shots
 
 1. **Notes:** add `#### Revised: Implemented` under the epic: what landed, judgment calls, verification (tests before → after, checks run), and a plain line: `Not met or left out: … Not done: …`. Keep it brief and plain.
 2. **Archive:** move the whole epic section (spec plus notes) from the roadmap to the end of `docs/work-log.md`. Update the roadmap's **Status** line and **Sequencing** table (mark ✅ and remove the row, or fold it into the done row).
-3. **Tech debt:** copy every not-done item, placeholder, deferred item and open question into the right section of `docs/tech-debt.md`, tagged `*(Epic N)*`. Real-device checks always go in section 1. Move items this epic resolved to **Resolved**, noting the epic. Update "Last full sweep".
+3. **Tech debt:** copy every not-done item, placeholder, deferred item and open question into the right section of `docs/tech-debt.md`, tagged `*(Epic N)*`. Real-device checks always go in section 1 under **Still to check**. Any phone results the user reported during the epic move to section 1's **Done** list, ticked, with date, device and result. Never delete a check. Move items this epic resolved to **Resolved**, noting the epic. Update "Last full sweep".
 4. **Commit** code and docs together: `<Verb> <what> (Epic N)`, with a one-line body. Don't commit `.claude/settings.local.json`.
 5. **Mirror:** copy the roadmap, `work-log.md` and `tech-debt.md` into `docs-private/`. Commit there with `Roadmap: record Epic N as implemented`, push `docs-private` (`main`), then commit the submodule bump here: `Update docs-private link for Epic N notes`. Don't push the main repo unless the user asks.
 

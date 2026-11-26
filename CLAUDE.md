@@ -59,4 +59,4 @@ npm run smoke:layout -- --dist <scratch> --shots <dir>   # same, plus screenshot
 4. **Commit** code and docs together: `<Verb> <what> (Epic N)`.
 5. **Mirror to docs-private:** copy the roadmap, `work-log.md` and `tech-debt.md` into `docs-private/`, commit there (`Roadmap: record Epic N as implemented`), push, then commit the submodule bump here: `Update docs-private link for Epic N notes`.
 
-Always owed by the product owner, never claimed: real-device testing. Add it to tech-debt section 1 instead.
+Always owed by the product owner, never claimed: real-device testing. Add it to tech-debt section 1 ("Still to check"). When the product owner reports phone results, tick them under "Done" with the date, device and result; don't delete them.
