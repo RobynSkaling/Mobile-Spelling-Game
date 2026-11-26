@@ -1,0 +1,96 @@
+# Mama Bears' Spelling Bee — Tech Debt and Open Items
+
+Everything a completed epic left unfinished, deferred, or flagged. It's grouped by type, and each item names the epic it came from. Full context is in [work-log.md](./work-log.md) under that epic.
+
+**How to use this file**
+- When an epic finishes, add its "not done / still owed / open" items here (see "Finishing an epic" in `CLAUDE.md`).
+- When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
+- To schedule an item, turn it into an epic in the roadmap and note the epic number here.
+
+Last full sweep: Epics 1–32, 2026-11-25.
+
+---
+
+## 1. Real-device testing (owed by the product owner)
+
+None of this can be done in the web build. Batch it into one session on a phone (plus a tablet, if you have one).
+
+- [ ] **Honey Pot Flick on a notch phone:** safe-area padding, real-finger flicking, and the 36–45px tiles in Crazy!/Impossible!!. Wrong-letter, miss, steal and villain paths haven't been replayed by hand end to end. *(Epic 28)*
+- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? Scatter, timeout firework, villain and score-popup visuals haven't been replayed by hand. *(Epic 29)*
+- [ ] **Bee Line at 320×568, Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
+- [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
+- [ ] **Parent PIN pad and child forms** with a phone keyboard and notch. Tablet screenshots of the new parent screens. *(Epic 30)*
+- [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
+- [ ] **Bee Line snake feel-tuning:** `HEAD_PICKUP_RADIUS_PX` (0.75 × tile) and `TRAIL_SEGMENT_SPACING_PX` (0.6 × tile) have never been playtested. *(Epic 19.5)*
+- [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
+- [ ] **Audio on a real device:** music loop, rate ramp and stop behaviour. Blocked until real audio files exist. *(Epics 20, 22, 23)*
+
+## 2. Tuning placeholders (need a playtest with a child)
+
+These values work but were never ratified by product/UX.
+
+- [ ] **Bee Line score values:** `perCorrect` / `wrongOrderPenalty` / `wrongLetterPenalty` = 10 / 5 / 15. *(Epic 20)*
+- [ ] **Bee Line decoy counts:** `crazy: 3`, `impossible: 5`. *(Epic 21)*
+- [ ] **Bee Line Impossible timer:** `secondsPerLetter` / `floorMs` / `ceilingMs` = 1.5 / 4000 / 15000, plus the music cue's `startRate` / `endRate`. *(Epic 23)*
+- [ ] **Bee Line field layout:** 60% height, one-tile gap, 40px minimum tile are starting points. *(Epic 29)*
+- [ ] **Bee Line wrong-order policy:** defaults to `'keep-chain'` (UX recommendation). Product hasn't ratified it. Switching to `'break-chain'` is a one-line change in `DEFAULT_BEE_LINE_TUNING`. *(Epic 18)*
+- [ ] **Steal attempts at the `Taunting` tier (Hard mode):** the build follows architecture 25.11.4 (telegraph-only, always fails) rather than the epic text ("Interfering and up"). Product to confirm. One-line change in `STEAL_TUNING_BY_TIER`. *(Epic 10.5)*
+- [ ] **Album icon 📒** is a placeholder. *(Epic 27)*
+
+## 3. Missing assets (plumbing is built, waiting on art and audio)
+
+Everything below is wired and fails silently until files are dropped in and registered.
+
+- [ ] **Character sprite sheets:** `character-animations.ts` has no entries. *(Epics 8, 9)*
+- [ ] **Character artwork and voice lines:** `character-images.ts` / `character-audio.ts` are only partly filled. Add one `require()` line per variant as files land. *(Epic 7)*
+- [ ] **Sound effects:** `SOUND_EFFECTS` in `sound-effects-service.ts` is empty, including the `bee-line-timeout` cue. *(Epics 20, 23)*
+- [ ] **Music tracks:** `MUSIC_TRACKS` is empty, including `bee-line-impossible-chase`. *(Epics 22, 23)*
+- [ ] **Music/effects data registry** (like `character-roster.ts`). Not built because no track/effect list exists yet. *(Epic 7)*
+- [ ] **Open audio decision:** is "accelerating music" a `playbackRate` ramp on one track, or a crossfade between tracks recorded at different tempos? Both fit the existing `AcceleratingMusicCue` shape. *(Epic 22)*
+
+## 4. Code and UX follow-ups
+
+- [ ] **Bee Line emoji and fuse get clipped at the top edge** when the snake head is on the top row (the field's `overflow: hidden`; the bee rider is at `top: -18`, the fuse at `-34px`). *(Epics 19, 23, 29)*
+- [ ] **No caption when a voice clip plays:** when a recorded praise clip plays, the celebration card shows no text (TTS shows a caption). It can't happen today because no clips are registered. Fix: add a caption string per clip in `character-audio.ts`. *(Epic 11)*
+- [ ] **Mama Bear doesn't react to a Honey Pot Flick miss**, despite what architecture 26.8 and Epic 24's text say (`rejectPot` only triggers the villain). Decide whether she should. *(Epic 24)*
+- [ ] **`timeoutPenalty` on `BeeLineScoreTuning` is unused.** Give it a value and a call site only if product wants a timeout to cost points. *(Epic 23)*
+- [ ] **`villain-capabilities.ts` isn't used by any screen.** It's descriptive metadata for future games. *(Epic 10.5)*
+- [ ] **Animation budget is a dev-only warning.** It doesn't enforce anything at runtime, which is fine until more screens animate characters. *(Epic 12)*
+- [ ] **PIN hash is in-repo SHA-256 + salt, not `expo-secure-store`.** Architecture to confirm; it can move later without changing the screens. *(Epic 30)*
+- [ ] **No end-to-end check of the Clear/Tricky actions when the viewed child is also the loaded child.** It goes through existing store methods. *(Epic 32)*
+- [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
+
+## 5. Open product/UX decisions
+
+- [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
+- [ ] **A dedicated `Heckling` animation state**, or is `Challenging` enough for Bee Line villains? Decide once real art exists. *(Epic 24)*
+- [ ] **Do villains ever get an active mechanic in Bee Line?** Deferred until the mistake/timer tone is playtested with kids. *(Epic 24)*
+- [ ] **Does the Bee Line running score persist anywhere?** If it ever does, it must be a new, separately named field, never `session-store`'s `score`. *(Epic 20)*
+- [ ] **Sticker earn trigger:** first completed session of the day (built), or something else? Product to confirm. *(Epic 25)*
+- [ ] **Day-one discouragement:** day one shows 1 earned sticker and many grey silhouettes. Revisit once the 50-sticker catalog lands. *(Epic 26; affects Epic 34)*
+- [ ] **Data surviving a reinstall or a new device** needs cloud storage. It's out of scope for an offline-first app and listed under "Deferred" in the roadmap. *(Epic 25)*
+- [ ] **Private word lists per child?** Shared only, for now. *(Epic 31)*
+- [ ] **Picture PIN per child**, to stop siblings playing as each other? Not now; revisit if parents ask. *(Epic 30)*
+- [ ] **Home: Final Test and Sticker Album side by side** (built) or stacked? UX to confirm the streak chip doesn't compete with Play. *(Epic 27)*
+- [ ] **Stakeholder review package** (before/after screenshots at 3 sizes) for Epic 27 was skipped; the product owner is producing it separately. *(Epic 27)*
+
+## 6. Docs and housekeeping
+
+- [ ] **Stale docs-private UX/architecture docs:** UX Steps 15 and 17 and architecture 26.4–26.5 still describe the old Bee Line "bee tows a trail to a dock" model, replaced by the head-steered snake in Epic 19.5. *(Epic 19.5)*
+
+---
+
+## Resolved
+
+Items flagged by earlier epics and later fixed. Kept for traceability.
+
+- ~~Professor Puffin vs. Professor Owl naming~~: resolved in Epic 9.
+- ~~Stale `src/assets/images/characters/` folder~~: already gone (Epic 9 re-audit).
+- ~~Architecture doc missing from the repo~~: it lives in `docs-private/mama-bears-spelling-bee-architecture.md`.
+- ~~Bee Line has no Mama Bear/villain integration~~: built in Epic 24.
+- ~~Bee Line field density/reachability on small screens~~: reworked in Epic 29 (real-device check still owed, see section 1).
+- ~~Per-child vs. per-device streaks and stickers~~: per-child since Epics 30–31.
+- ~~Grace-day policy is a placeholder~~: replaced by age-based grace, scheduled as Epic 33.
+- ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
+- ~~Final Test history UI~~: added to Parent View reports, Epic 32.
+- ~~`docs-private/LICENSE` was the Unlicense~~: replaced with the same proprietary notice as the main repo, 2026-11-25.
