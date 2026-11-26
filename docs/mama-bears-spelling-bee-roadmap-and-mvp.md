@@ -96,6 +96,7 @@ Phase 3's goal (Section 2) is to "make the app useful for real families and scho
 
 **Status:** Epics 27–32 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports). See [work-log.md](./work-log.md). What remains:
 
+- **Fixes from the first phone test (top priority):** Bee Line touch (Epic 37), the Exit crash and navigation (Epic 38), child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 
@@ -116,12 +117,204 @@ These shape several epics, so they are stated once here rather than buried:
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
 | ✅ | 27–32 | — | Done. See work-log.md |
-| 1 | 33 — Age-based grace days | 30 (done) | Next up |
-| 2 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 3 | 35 — Holiday sticker collections | 34 | |
-| 4 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| 1 | **37 — Fix Bee Line touch on phones (P0)** | — | Game can't be played on a phone |
+| 2 | **38 — Fix Exit crash, simplify navigation (P0)** | — | Exit throws on phone; can run alongside 37 |
+| 3 | 39 — Child setup feedback & adding more children | — | |
+| 4 | 40 — Your lists first, How to Play Bee Line | — | Small; after 37 so the instructions match the controls |
+| 5 | 33 — Age-based grace days | 30 (done) | |
+| 6 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 7 | 35 — Holiday sticker collections | 34 | |
+| 8 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 
 ---
+
+### Phase 3b — Fixes from the First Phone Test (do these first)
+
+The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These four epics come **before Epics 33–36**. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
+
+What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
+
+---
+
+### Epic 37 — Fix Bee Line Touch on Phones (P0)
+
+#### Objective
+
+Bee Line doesn't respond to touch on a real phone, so the game can't be played. Honey Pot Flick, which also uses drag gestures, works on the same phone. Find the cause, fix it in every mode, and add a check so this can't ship broken again without anyone noticing.
+
+#### What's Wrong (Reported)
+
+- On a phone, touching the Bee Line letter tiles does nothing. It passed every check in the web build (Epics 19.5, 21, 23, 29), so the problem is specific to native.
+- Suspects found by reading the code. Confirm or rule out each one; don't assume:
+  1. **Gesture objects are re-created on every render.** `BeeLineScreen.tsx` builds a new `Gesture.Pan()` inline for the head and for each tile on every render. On native, react-native-gesture-handler can drop or reset a gesture whose object changes mid-touch. The screen re-renders often (timers, animations, score). Honey Pot Flick's tiles render far less often.
+  2. **Coordinate mismatch.** Tile positions come from `measureInWindow` on the field, and the touch uses `event.absoluteX/absoluteY`. On Android with edge-to-edge and a translucent status bar these can disagree by the status-bar height, so every touch "misses" its tile.
+  3. **A view covering the field** (fuse, overlays, the score popup or the bee rider) intercepting touches on native, where `pointerEvents` behaves differently from web.
+  4. **Easy mode (tap):** check whether the `Pressable` tiles respond. If Easy works and Hard and above don't, the cause is the pan gestures.
+
+#### User Story
+
+As a child, I want to touch and steer the letters in Bee Line on my phone, so I can actually play it.
+
+#### Acceptance Criteria
+
+- On a real Android phone (Expo Go), all four modes are playable start to finish: Easy (tap letters in order), and Hard, Crazy! and Impossible!! (drag the first letter and steer the snake through the rest).
+- Wrong-order and wrong-letter mistakes, the scatter, the timeout firework and the next-word flow all still work on the phone.
+- The cause is written down in the notes, and the suspects above are each marked confirmed or ruled out.
+- A regression guard: a unit test for any coordinate-conversion fix, and stable (memoised) gesture objects if suspect 1 is the cause.
+- Honey Pot Flick still works (no shared-code regressions).
+- Web build and `npm run smoke:layout` still pass.
+
+#### Tasks
+
+- Reproduce on the phone through the dev server and add temporary logging of gesture start and update coordinates against tile positions.
+- Fix the cause or causes. Likely fixes: build gestures once with `useMemo` (or a per-tile component that owns its gesture), and convert touch coordinates into the same frame as the tile positions.
+- Add the regression tests.
+- Remove the temporary logging.
+
+#### Open Questions
+
+- None for product. Engineering needs the product owner's phone for the final check, so batch it with Epic 38's checks.
+
+#### Depends On
+
+Nothing. Do this first.
+
+---
+
+### Epic 38 — Fix the Exit Crash and Simplify Navigation Buttons (P0)
+
+#### Objective
+
+Tapping **Exit** in a game crashes on a phone with an uncaught exception. Fix it and make navigation consistent: one clear way back on every screen, and Exit only where it makes sense.
+
+#### What's Wrong (Reported, Then Traced)
+
+- `handleExitApp` in `PlayScreen.tsx` and `BeeLineScreen.tsx` sets `window.location.href = 'about:blank'`. That's a web-only trick. On a phone, `window.location` exists (Expo's metro runtime defines it) but setting `href` throws `NotSupportedError: Cannot set "location.href"`. This is confirmed in the dev-server log.
+- Game screens show **Home (←), Word Lists (📚) and Exit** in the top bar. The product owner isn't sure every page needs both Exit and Back, and noted Home has no Exit.
+- Platform facts: **iOS doesn't allow an app to close itself** (Apple rejects apps that do; users swipe up to leave). Android allows it (`BackHandler.exitApp()`). On web, "exit" can't close the tab either.
+
+#### User Story
+
+As a parent or child, I want one obvious way to go back from any screen, and I never want a button to crash the app.
+
+#### Acceptance Criteria
+
+- No button anywhere throws an error on phone or web.
+- **Every screen except Home has exactly one way back** (a consistent "← Back" or "← Home" in the same top-left spot), going to the screen you'd expect.
+- **Game screens have no Exit button.** Back returns to Home, where the child can pick a game again.
+- **Home:** an **Exit** button appears on Android only and closes the app (`BackHandler.exitApp()`). It's hidden on iOS and web, where apps can't close themselves.
+- The Android hardware back button behaves like the on-screen Back on every screen, and on Home it asks before closing ("Leave Mama Bear's Spelling Bee?"), so a child doesn't quit by accident.
+- An audit table in the notes lists every screen with its back target and whether it has Exit.
+
+#### Tasks
+
+- Remove `handleExitApp` and the Exit button from both game screens.
+- Add a shared top-bar Back component and use it on every non-Home screen (game screens, Word Lists, list editor, Instructions, Sticker Album, Parent View, family screens), replacing one-off back buttons.
+- Add the Android-only Exit to Home with a confirm step, and handle the hardware back button.
+- Test pure navigation helpers (back target per route, whether Exit shows per platform) where practical.
+
+#### Open Questions
+
+- Should Home's Android Exit be visible to children, or sit behind the parent area? **Recommendation:** visible but small, with the confirm step. Children are used to closing apps themselves.
+
+#### Depends On
+
+Nothing. It can run alongside Epic 37.
+
+---
+
+### Epic 39 — Child Setup: Clear Form Feedback and Adding More Children
+
+#### Objective
+
+Make the "Add your child" form obviously not ready until it's complete, and let a parent add every child during first-time setup, instead of the app assuming one child and jumping to Home.
+
+#### What's Wrong (Reported)
+
+- The submit button on the child form (`ChildForm.tsx`, used by first-time setup and Add/Edit Child) is **bright green, as if ready, even when required fields are empty**. Nothing up front says what's missing; an error only appears after tapping.
+- First-time setup (`ParentSetupScreen.tsx`) goes straight to Home after the first child is saved. There's no prompt to add a brother or sister, and the way to add more later (Parent View → Manage children) isn't discoverable during setup.
+
+#### User Stories
+
+- As a parent, I want to see at a glance what I still need to fill in, and a button that only looks ready when it is.
+- As a parent with more than one child, I want to add all my children while I'm setting up.
+
+#### Acceptance Criteria
+
+- **Form feedback:**
+  - Required fields (name and birth month) are marked as required.
+  - Until all required fields are valid, the submit button looks clearly inactive: grey, not green, and announced as disabled to screen readers. Under it, a short line says what's missing, e.g. "Add a name and birth month to continue."
+  - When everything is valid, the button turns green and the hint disappears.
+  - Errors from the store (e.g. a duplicate name) still show inline after submitting.
+  - The same behaviour applies to the setup form and the Add/Edit Child screen.
+  - The ready/missing logic is a pure, tested function (`getChildFormStatus(input)` → `{ ready, missing[] }`).
+- **Adding more children during setup:**
+  - After the first child is saved, setup shows a "Your family" step: the children added so far (avatar and name), a big **"+ Add another child"** button, and a **"Done, let's play!"** button.
+  - "+ Add another child" opens the same form, then returns to "Your family". It respects `MAX_CHILDREN` (6) and hides the add button at the limit with a short note.
+  - "Done" goes to Home with the first child active (or to "Who's playing?" if there are 2 or more children; follow the existing launch routing).
+  - Parent View's Manage children shows the same "+ Add another child" wording, so the action is recognisable later.
+- Verified with headless Chrome screenshots: empty form, partly filled, ready, and the family step with 1 and 2 children.
+
+#### Tasks
+
+- Add `getChildFormStatus` and its tests. Wire it into `ChildForm` for the disabled style, accessibility state and hint line.
+- Add the "Your family" step to `ParentSetupScreen`.
+- Align the wording on `ManageChildrenScreen`.
+
+#### Open Questions
+
+- After "Done" with several children, go to Home with the first child, or to "Who's playing?"? **Recommendation:** "Who's playing?", so the right child starts.
+
+#### Depends On
+
+Nothing.
+
+---
+
+### Epic 40 — Small Polish: Your Word Lists First, and How to Play Bee Line
+
+#### Objective
+
+Two small fixes from the phone test: show the parent's own word lists before the built-in ones, and explain Bee Line on the Instructions screen.
+
+#### User Stories
+
+- As a parent, I want my own word lists at the top so I don't have to scroll past the built-in lists every time.
+- As a child, I want to learn how to play Bee Line before I try it.
+
+#### Acceptance Criteria
+
+- **Word Lists:**
+  - "Your lists" (with its create-a-list control and empty-state text) comes **above** "Built-in lists" on `WordListsScreen`.
+  - With no custom lists, the empty state and the create control still sit at the top, as an invitation.
+  - Selection, edit and delete behaviour is unchanged.
+- **Instructions:**
+  - A new card, **"🐝 How to Play: Bee Line"**, sits directly under the Honey Pot Flick card, in the same style and short emoji-led lines. It covers:
+    - listening for the word, and the megaphone to hear it again;
+    - **Easy:** tap the letters in spelling order;
+    - **Hard and up:** drag the first letter (the bee's head) and steer it into the next letters in order, so the snake grows;
+    - a wrong letter or wrong order means a silly oops and try again;
+    - **Crazy!:** watch out for extra letters that aren't in the word;
+    - **Impossible!!:** beat the fuse before it runs out.
+  - The wording matches the real mechanics in `bee-line.ts` and `BeeLineScreen.tsx`. Check each line against the code.
+  - The "Game Modes" card stays as is.
+- Screenshots of both screens at 375×667.
+
+#### Tasks
+
+- Reorder the sections in `WordListsScreen.tsx` and update any test or smoke check that relies on the order (`built-in-section-label`).
+- Add the Bee Line card to `InstructionsScreen.tsx`.
+
+#### Open Questions
+
+- None.
+
+#### Depends On
+
+Nothing. If Epic 37 changes how Bee Line is controlled, update the card's wording to match.
+
+---
+
 
 ### Epic 33 — Age-Based Grace Days (Editable Config)
 

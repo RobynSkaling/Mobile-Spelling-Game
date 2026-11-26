@@ -15,8 +15,8 @@ Last full sweep: Epics 1–32, 2026-11-25.
 
 None of this can be done in the web build. Batch it into one session on a phone (plus a tablet, if you have one).
 
-- [ ] **Honey Pot Flick on a notch phone:** safe-area padding, real-finger flicking, and the 36–45px tiles in Crazy!/Impossible!!. Wrong-letter, miss, steal and villain paths haven't been replayed by hand end to end. *(Epic 28)*
-- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? Scatter, timeout firework, villain and score-popup visuals haven't been replayed by hand. *(Epic 29)*
+- [ ] **Honey Pot Flick on a notch phone:** safe-area padding, real-finger flicking, and the 36–45px tiles in Crazy!/Impossible!!. Wrong-letter, miss, steal and villain paths haven't been replayed by hand end to end. *(Epic 28)* **2026-11-25 phone test (Android):** "worked pretty good". Still worth checking the small tiles in Crazy!/Impossible!! specifically.
+- [ ] **Bee Line on a phone:** can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? Scatter, timeout firework, villain and score-popup visuals haven't been replayed by hand. *(Epic 29)* **2026-11-25 phone test:** touch doesn't work at all, so this is now **Epic 37**. Re-check these after it lands.
 - [ ] **Bee Line at 320×568, Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
 - [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
 - [ ] **Parent PIN pad and child forms** with a phone keyboard and notch. Tablet screenshots of the new parent screens. *(Epic 30)*
@@ -77,6 +77,8 @@ Everything below is wired and fails silently until files are dropped in and regi
 ## 6. Docs and housekeeping
 
 - [ ] **Stale docs-private UX/architecture docs:** UX Steps 15 and 17 and architecture 26.4–26.5 still describe the old Bee Line "bee tows a trail to a dock" model, replaced by the head-steered snake in Epic 19.5. *(Epic 19.5)*
+- [ ] **The project lives inside OneDrive.** On 2026-11-25 a half-deleted, stray `node_modules/expo/node_modules/expo-constants` (an old 17.x copy not in the lockfile) broke the phone build with a 500 error. It was deleted by hand. OneDrive syncing `node_modules` is the likely cause. Exclude `node_modules` from OneDrive sync, or move the repo out of OneDrive. Also, `expo` and `expo-constants` are a patch behind what SDK 54 expects (`npx expo install --fix`).
+- [ ] **Web-only checks miss native bugs.** Bee Line touch (Epic 37) and the Exit crash (Epic 38) both passed every web check. Consider a short phone check (or an Android emulator with Maestro/Detox) as part of "done" for any epic that changes gestures or navigation.
 
 ---
 
