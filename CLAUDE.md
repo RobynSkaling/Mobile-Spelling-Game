@@ -58,6 +58,6 @@ npm run smoke:layout -- --dist <scratch> --shots <dir>   # same, plus screenshot
 2. **Archive it:** move the whole epic section (spec plus notes) from the roadmap to the end of `docs/work-log.md`. Update the roadmap's Status line and Sequencing table.
 3. **Record tech debt:** copy every "not done / still owed / placeholder / open question" item from the epic into the right section of `docs/tech-debt.md`, tagged `*(Epic N)*`. Move any tech-debt items the epic resolved to **Resolved**.
 4. **Commit** code and docs together: `<Verb> <what> (Epic N)`.
-5. **Mirror to docs-private:** copy the roadmap, `work-log.md` and `tech-debt.md` into `docs-private/`, commit there (`Roadmap: record Epic N as implemented`), push, then commit the submodule bump here: `Update docs-private link for Epic N notes`.
+5. **Mirror to docs-private:** copy the roadmap, `work-log.md` and `tech-debt.md` into `docs-private/`, and run `node scripts/export-chat-history.mjs` to refresh the readable chat history in `docs-private/chat-history/` (private repo only: transcripts mention personal details). Commit there (`Roadmap: record Epic N as implemented`), push, then commit the submodule bump here: `Update docs-private link for Epic N notes`.
 
 Always owed by the product owner, never claimed: real-device testing. Add it to tech-debt section 1 ("Still to check"). When the product owner reports phone results, tick them under "Done" with the date, device and result; don't delete them.
