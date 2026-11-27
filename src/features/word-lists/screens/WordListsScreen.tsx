@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
 import { useWordListStore } from '@/stores/word-list-store';
 import { BUILT_IN_WORD_LISTS } from '@/data/word-lists/built-in-word-lists';
 import { MAX_CUSTOM_LISTS } from '@/features/word-lists/types';
@@ -38,9 +39,7 @@ export function WordListsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.replace('/home')}>
-          <Text style={styles.backButtonText}>← Back</Text>
-        </Pressable>
+        <BackButton />
         <Text style={styles.title}>Word Lists</Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -191,18 +190,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
-  },
-  backButton: {
-    paddingVertical: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: 999,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 3,
-    borderColor: '#111111',
-  },
-  backButtonText: {
-    fontWeight: '700',
-    color: theme.colors.text,
   },
   title: {
     fontSize: 24,

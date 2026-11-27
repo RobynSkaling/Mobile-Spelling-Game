@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { AdultChallenge, getGateDestination, hasParentPin, makeAdultChallenge } from '@/stores/family-logic';
 import { useFamilyStore } from '@/stores/family-store';
 import { FamilyScreenFrame } from '../components/FamilyScreenFrame';
@@ -30,6 +31,18 @@ export function ParentGateScreen() {
 
   const proceed = () => router.replace(next);
 
+  // Android's back key steps back within the gate (confirm -> create, reset -> enter) before the
+  // on-screen Back takes over and leaves for Home (Epic 38). A first-ever PIN's create step has
+  // no earlier step, so it falls through to Back.
+  const hasPin = hasParentPin(parent);
+  useHardwareBack(
+    () => {
+      setError(null);
+      setMode(mode === 'confirm' ? 'create' : 'enter');
+    },
+    mode === 'confirm' || mode === 'challenge' || (mode === 'create' && hasPin),
+  );
+
   const startReset = () => {
     setChallenge(makeAdultChallenge());
     setAnswer('');
@@ -38,7 +51,7 @@ export function ParentGateScreen() {
   };
 
   return (
-    <FamilyScreenFrame onBack={() => router.replace('/home')}>
+    <FamilyScreenFrame showBack>
       <View style={styles.card}>
         {mode === 'enter' ? (
           <>

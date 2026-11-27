@@ -1,10 +1,14 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
 
 type FamilyScreenFrameProps = {
-  /** Omit to hide the Back button (e.g. first-launch setup, where there's nowhere to go back to). */
+  /** Show the shared Back button, going to the route's usual back target (Epic 38). Leave off for
+   *  first-launch setup, where there's nowhere to go back to. */
+  showBack?: boolean;
+  /** Overrides where Back goes (e.g. "Cancel" on a confirm step). Implies `showBack`. */
   onBack?: () => void;
   backLabel?: string;
   children: React.ReactNode;
@@ -12,7 +16,7 @@ type FamilyScreenFrameProps = {
 
 /** Shared chrome for the family screens: app background, safe-area padding, an optional Back pill,
  *  and a scrolling, width-capped content column so forms work at 320pt wide and on tablets. */
-export function FamilyScreenFrame({ onBack, backLabel = '← Back', children }: FamilyScreenFrameProps) {
+export function FamilyScreenFrame({ showBack = false, onBack, backLabel, children }: FamilyScreenFrameProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -25,11 +29,7 @@ export function FamilyScreenFrame({ onBack, backLabel = '← Back', children }: 
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.column}>
-        {onBack ? (
-          <Pressable accessibilityRole="button" testID="back-button" style={styles.backButton} onPress={onBack}>
-            <Text style={styles.backButtonText}>{backLabel}</Text>
-          </Pressable>
-        ) : null}
+        {showBack || onBack ? <BackButton onPress={onBack} label={backLabel} style={styles.backButton} /> : null}
         {children}
       </View>
     </ScrollView>
@@ -53,17 +53,6 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignSelf: 'flex-start',
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.md,
-    borderRadius: 999,
-    borderWidth: 3,
-    borderColor: '#111111',
-    backgroundColor: theme.colors.surface,
     marginBottom: theme.spacing.md,
-  },
-  backButtonText: {
-    fontWeight: '800',
-    color: theme.colors.text,
   },
 });

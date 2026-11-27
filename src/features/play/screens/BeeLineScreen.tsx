@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
 import { useWordListStore } from '@/stores/word-list-store';
 import { useGameModeStore } from '@/stores/game-mode-store';
 import { useProgressStore } from '@/stores/progress-store';
@@ -824,17 +825,6 @@ export function BeeLineScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerBounds]);
 
-  const handleGoHome = () => {
-    router.replace('/home');
-  };
-
-  const handleExitApp = () => {
-    if (typeof window !== 'undefined' && window.location) {
-      window.location.href = 'about:blank';
-      return;
-    }
-    router.replace('/home');
-  };
 
   const remainingTiles = field && collectionState
     ? field.tiles.filter((tile) => !collectionState.collected.includes(tile.id))
@@ -906,15 +896,7 @@ export function BeeLineScreen() {
       }}
     >
       <View style={styles.topBar}>
-        <Pressable
-          testID="back-button"
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          style={styles.topBarButton}
-          onPress={handleGoHome}
-        >
-          <Text style={styles.topBarButtonText}>← Back</Text>
-        </Pressable>
+        <BackButton style={styles.topBarButton} textStyle={styles.topBarButtonText} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Word Lists"
@@ -923,11 +905,6 @@ export function BeeLineScreen() {
         >
           <Text style={styles.topBarButtonText}>📚</Text>
         </Pressable>
-        {!compact ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Exit" style={styles.exitButton} onPress={handleExitApp}>
-            <Text style={styles.exitButtonText}>Exit</Text>
-          </Pressable>
-        ) : null}
         <View style={styles.topBarSpacer} />
         {words.length > 0 ? (
           <View style={styles.scoreRow}>
@@ -1663,20 +1640,6 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: theme.colors.text,
-    fontWeight: '700',
-  },
-  exitButton: {
-    minHeight: 44,
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.accent,
-    borderWidth: 3,
-    borderColor: '#111111',
-  },
-  exitButtonText: {
-    color: theme.colors.surface,
     fontWeight: '700',
   },
 });

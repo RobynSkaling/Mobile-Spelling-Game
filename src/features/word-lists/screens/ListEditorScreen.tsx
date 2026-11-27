@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
+import { useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { useWordListStore } from '@/stores/word-list-store';
 import { MAX_WORDS_PER_LIST } from '@/features/word-lists/types';
 
@@ -22,15 +24,15 @@ export function ListEditorScreen() {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingValue, setEditingValue] = useState('');
   const [confirmingDeleteList, setConfirmingDeleteList] = useState(false);
+  // While "delete this list?" is open, Android's back key cancels it rather than leaving.
+  useHardwareBack(() => setConfirmingDeleteList(false), confirmingDeleteList);
 
   if (!list) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>List not found</Text>
         <Text style={styles.message}>This list may have been deleted.</Text>
-        <Pressable style={styles.primaryButton} onPress={() => router.replace('/lists')}>
-          <Text style={styles.primaryButtonText}>Back to Word Lists</Text>
-        </Pressable>
+        <BackButton label="Back to Word Lists" style={styles.primaryButton} textStyle={styles.primaryButtonText} />
       </View>
     );
   }
@@ -75,9 +77,7 @@ export function ListEditorScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.replace('/lists')}>
-          <Text style={styles.backButtonText}>← Back</Text>
-        </Pressable>
+        <BackButton />
         <Text style={styles.title}>Edit List</Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -187,18 +187,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
-  },
-  backButton: {
-    paddingVertical: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: 999,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 3,
-    borderColor: '#111111',
-  },
-  backButtonText: {
-    fontWeight: '700',
-    color: theme.colors.text,
   },
   title: {
     fontSize: 22,

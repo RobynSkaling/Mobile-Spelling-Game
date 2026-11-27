@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–32 and 37, 2026-11-25.
+Last full sweep: Epics 1–32, 37 and 38, 2026-11-27.
 
 ---
 
@@ -27,11 +27,18 @@ None of this can be done in the web build. Batch it into one session on a phone 
 - [x] **Instructions screen:** looks good. Request for a Bee Line section led to **Epic 40**.
 - [x] **Exit button:** found an uncaught exception on the phone, which led to **Epic 38**.
 
+**2026-11-26: Android phone, Expo Go, SDK 58 (Epic 38)**
+
+- [x] **Home Exit:** works (asks, then closes the app). *(Epic 38)*
+- [x] **One way back:** the other screens show only a Back button. *(Epic 38)*
+
 ### Still to check
 
 Android only so far; nothing has been tried on an iPhone or a tablet yet.
 
-- [ ] **iPhone pass:** repeat the core flows (setup, both games, word lists, Parent View) on iOS.
+- [ ] **iPhone pass:** repeat the core flows (setup, both games, word lists, Parent View) on iOS. Include Epic 38: no Exit on Home, one Back on every screen.
+- [ ] **Android hardware back key, screen by screen:** goes where on-screen Back goes; on Home (and setup, and "Who's playing?" at launch) asks "Leave Mama Bear's Spelling Bee?"; steps back inside the PIN steps; cancels an open "clear words?" (Parent View) or "delete list?" (list editor) confirm; closes the Sticker Album. *(Epic 38)*
+- [ ] **Full regression pass on SDK 58:** both games in every mode, audio/speech, setup, word lists and Parent View. Only the Epic 38 navigation was tried after the 54 → 58 upgrade (React Native 0.81 → 0.88). *(SDK 58 upgrade)*
 - [ ] **Honey Pot Flick details:** the small 36–45px tiles in Crazy!/Impossible!!, safe-area padding on a notch phone, and the wrong-letter, miss, steal and villain paths replayed by hand. Also watch whether flicks landing just above or below the pot are judged wrongly (Android measurement offset; see section 4). *(Epics 28, 37)*
 - [ ] **Bee Line details:** Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, and villain and score-popup visuals. Can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epics 29, 37)*
 - [ ] **Bee Line at 320×568 (a small phone), Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
@@ -76,11 +83,14 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Animation budget is a dev-only warning.** It doesn't enforce anything at runtime, which is fine until more screens animate characters. *(Epic 12)*
 - [ ] **PIN hash is in-repo SHA-256 + salt, not `expo-secure-store`.** Architecture to confirm; it can move later without changing the screens. *(Epic 30)*
 - [ ] **No end-to-end check of the Clear/Tricky actions when the viewed child is also the loaded child.** It goes through existing store methods. *(Epic 32)*
+- [ ] **List editor "List not found" state has no padding** (title jammed into the top-left corner). Pre-existing; seen in Epic 38's screenshots. *(Epic 38)*
+- [ ] **`npm audit` reports 5 vulnerabilities (1 critical) after the SDK 58 upgrade.** Not reviewed; most are likely in dev tooling. *(SDK 58 upgrade)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
 
 ## 5. Open product/UX decisions
 
 - [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions (Epic 40) make the difference obvious. *(Epic 37)*
+- [ ] **Navigation wording and placement (Epic 38 judgment calls):** every Back now reads "← Back" (was "← Parent View"/"← Children" in places); Home's Android Exit is visible to children (small, with a confirm); the 📚 Word Lists shortcut stays on game screens; in PIN steps the hardware back key steps back one step while on-screen Back leaves for Home. Confirm or override. *(Epic 38)*
 - [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
 - [ ] **A dedicated `Heckling` animation state**, or is `Challenging` enough for Bee Line villains? Decide once real art exists. *(Epic 24)*
 - [ ] **Do villains ever get an active mechanic in Bee Line?** Deferred until the mistake/timer tone is playtested with kids. *(Epic 24)*
@@ -96,7 +106,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 ## 6. Docs and housekeeping
 
 - [ ] **Stale docs-private UX/architecture docs:** UX Steps 15 and 17 and architecture 26.4–26.5 still describe the old Bee Line "bee tows a trail to a dock" model, replaced by the head-steered snake in Epic 19.5. *(Epic 19.5)*
-- [ ] **The project lives inside OneDrive.** On 2026-11-25 a half-deleted, stray `node_modules/expo/node_modules/expo-constants` (an old 17.x copy not in the lockfile) broke the phone build with a 500 error. It was deleted by hand. OneDrive syncing `node_modules` is the likely cause. Exclude `node_modules` from OneDrive sync, or move the repo out of OneDrive. Also, `expo` and `expo-constants` are a patch behind what SDK 54 expects (`npx expo install --fix`).
+- [ ] **Move the project out of OneDrive (now blocking local builds).** Since the SDK 58 upgrade, Metro can't build from the OneDrive folder: OneDrive turns synced files (including `src/`) into cloud reparse points, Node reports them as symlinks, and Metro fails with `EINVAL: readlink`. `npx expo start` and `expo export` fail in place. Epic 38's checks and phone test ran from a copy outside OneDrive, which worked. Recommended: move the repo to e.g. `C:\Dev\Mobile-Spelling-Game` and run `npm ci` there. Earlier, on 2026-11-25, a half-deleted stray `node_modules` copy also broke the phone build. Also: `node_modules` was pinned "always keep on this device" during the attempt, and the C: drive ran out of space during that session. *(SDK 58 upgrade, Epic 38)*
 - [ ] **Web-only checks miss native bugs.** Bee Line touch (Epic 37) and the Exit crash (Epic 38) both passed every web check. Consider a short phone check (or an Android emulator with Maestro/Detox) as part of "done" for any epic that changes gestures or navigation.
 
 ---
@@ -114,4 +124,6 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Grace-day policy is a placeholder~~: replaced by age-based grace, scheduled as Epic 33.
 - ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
 - ~~Final Test history UI~~: added to Parent View reports, Epic 32.
+- ~~Exit button crashes on the phone~~: Exit removed from game screens; Android-only Exit with a confirm on Home. Epic 38 (phone-confirmed 2026-11-26).
+- ~~`expo` and `expo-constants` a patch behind SDK 54~~: superseded by the SDK 58 upgrade, 2026-11-26.
 - ~~`docs-private/LICENSE` was the Unlicense~~: replaced with the same proprietary notice as the main repo, 2026-11-25.

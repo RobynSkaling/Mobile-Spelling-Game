@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
+import { useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { useFamilyStore } from '@/stores/family-store';
 import { RequireParent } from '@/features/family/components/RequireParent';
 import { useWordListStore } from '@/stores/word-list-store';
@@ -154,12 +156,13 @@ function ParentReport() {
     setReloadCount((count) => count + 1);
   };
 
+  // While the "clear these words?" row is open, Android's back key cancels it rather than leaving.
+  useHardwareBack(() => setConfirmingClear(false), confirmingClear);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Pressable testID="parent-back-button" accessibilityRole="button" style={styles.backButton} onPress={() => router.replace('/home')}>
-          <Text style={styles.backButtonText}>← Back</Text>
-        </Pressable>
+        <BackButton testID="parent-back-button" />
         <Text style={styles.title}>Parent View</Text>
       </View>
 
@@ -409,19 +412,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
-  },
-  backButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: 999,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 3,
-    borderColor: '#111111',
-  },
-  backButtonText: {
-    fontWeight: '700',
-    color: theme.colors.text,
   },
   title: {
     flex: 1,

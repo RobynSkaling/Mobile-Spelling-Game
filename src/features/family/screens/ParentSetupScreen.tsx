@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
 import { Character } from '@/shared/ui/Character';
+import { confirmExitApp, useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { hasParentPin } from '@/stores/family-logic';
 import { useFamilyStore } from '@/stores/family-store';
 import { ChildForm } from '../components/ChildForm';
@@ -25,6 +26,17 @@ export function ParentSetupScreen() {
   const [step, setStep] = useState<Step>(hasParentPin(parent) ? 'add-child' : 'create-pin');
   const [firstPin, setFirstPin] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
+
+  // Nowhere to go back to on first launch: Android's back key asks before closing (Epic 38),
+  // except on "Enter the PIN again", where it steps back to the first PIN entry.
+  useHardwareBack(() => {
+    if (step === 'confirm-pin') {
+      setFirstPin('');
+      setStep('create-pin');
+      return;
+    }
+    confirmExitApp();
+  });
 
   // Setup is only for a family with no children yet; anyone else lands here by mistake.
   if (childCount > 0) {

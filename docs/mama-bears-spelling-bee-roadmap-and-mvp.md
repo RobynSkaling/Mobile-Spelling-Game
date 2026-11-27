@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–32 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–32, 37 and 38 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–32 and 37 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones). See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–32, 37 and 38 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation). The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Fixes from the first phone test (top priority):** the Exit crash and navigation (Epic 38), child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
+- **Fixes from the first phone test (top priority):** child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 - **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
@@ -117,65 +117,22 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–32, 37 | — | Done. See work-log.md |
-| 1 | **38 — Fix Exit crash, simplify navigation (P0)** | — | Exit throws on phone |
-| 2 | 39 — Child setup feedback & adding more children | — | |
-| 3 | 40 — Your lists first, How to Play Bee Line | — | Small |
-| 4 | 33 — Age-based grace days | 30 (done) | |
-| 5 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 6 | 35 — Holiday sticker collections | 34 | |
-| 7 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–32, 37, 38 | — | Done. See work-log.md |
+| 1 | **39 — Child setup feedback & adding more children** | — | Next |
+| 2 | 40 — Your lists first, How to Play Bee Line | — | Small |
+| 3 | 33 — Age-based grace days | 30 (done) | |
+| 4 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 5 | 35 — Holiday sticker collections | 34 | |
+| 6 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 | — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
 
 ### Phase 3b — Fixes from the First Phone Test (do these first)
 
-The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epic 37 (Bee Line touch) is done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
+The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37 (Bee Line touch) and 38 (Exit crash and navigation) are done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 38 — Fix the Exit Crash and Simplify Navigation Buttons (P0)
-
-#### Objective
-
-Tapping **Exit** in a game crashes on a phone with an uncaught exception. Fix it and make navigation consistent: one clear way back on every screen, and Exit only where it makes sense.
-
-#### What's Wrong (Reported, Then Traced)
-
-- `handleExitApp` in `PlayScreen.tsx` and `BeeLineScreen.tsx` sets `window.location.href = 'about:blank'`. That's a web-only trick. On a phone, `window.location` exists (Expo's metro runtime defines it) but setting `href` throws `NotSupportedError: Cannot set "location.href"`. This is confirmed in the dev-server log.
-- Game screens show **Home (←), Word Lists (📚) and Exit** in the top bar. The product owner isn't sure every page needs both Exit and Back, and noted Home has no Exit.
-- Platform facts: **iOS doesn't allow an app to close itself** (Apple rejects apps that do; users swipe up to leave). Android allows it (`BackHandler.exitApp()`). On web, "exit" can't close the tab either.
-
-#### User Story
-
-As a parent or child, I want one obvious way to go back from any screen, and I never want a button to crash the app.
-
-#### Acceptance Criteria
-
-- No button anywhere throws an error on phone or web.
-- **Every screen except Home has exactly one way back** (a consistent "← Back" or "← Home" in the same top-left spot), going to the screen you'd expect.
-- **Game screens have no Exit button.** Back returns to Home, where the child can pick a game again.
-- **Home:** an **Exit** button appears on Android only and closes the app (`BackHandler.exitApp()`). It's hidden on iOS and web, where apps can't close themselves.
-- The Android hardware back button behaves like the on-screen Back on every screen, and on Home it asks before closing ("Leave Mama Bear's Spelling Bee?"), so a child doesn't quit by accident.
-- An audit table in the notes lists every screen with its back target and whether it has Exit.
-
-#### Tasks
-
-- Remove `handleExitApp` and the Exit button from both game screens.
-- Add a shared top-bar Back component and use it on every non-Home screen (game screens, Word Lists, list editor, Instructions, Sticker Album, Parent View, family screens), replacing one-off back buttons.
-- Add the Android-only Exit to Home with a confirm step, and handle the hardware back button.
-- Test pure navigation helpers (back target per route, whether Exit shows per platform) where practical.
-
-#### Open Questions
-
-- Should Home's Android Exit be visible to children, or sit behind the parent area? **Recommendation:** visible but small, with the confirm step. Children are used to closing apps themselves.
-
-#### Depends On
-
-Nothing. It can run alongside Epic 37.
 
 ---
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { confirmExitApp, useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { useFamilyStore } from '@/stores/family-store';
 import { ChildAvatar } from '../components/ChildAvatar';
 import { FamilyScreenFrame } from '../components/FamilyScreenFrame';
@@ -12,16 +13,28 @@ import { FamilyScreenFrame } from '../components/FamilyScreenFrame';
  * children, and from Home's avatar chip any time.
  */
 export function WhosPlayingScreen() {
+  const isHydrated = useFamilyStore((state) => state.isHydrated);
   const children = useFamilyStore((state) => state.children);
   const activeChildId = useFamilyStore((state) => state.activeChildId);
+  // Back to Home only when there's a child to play as; on launch with no one picked yet, Home
+  // would bounce straight back here.
+  const canGoHome = children.some((child) => child.id === activeChildId);
+  // With no Back (launch, nobody picked yet) this is the root screen: Android's back key asks
+  // before closing, as on Home.
+  useHardwareBack(confirmExitApp, !canGoHome);
   const setActiveChild = useFamilyStore((state) => state.setActiveChild);
 
+  // Wait for the saved family before deciding there are no children, or a cold open of this
+  // screen bounces through setup to Home.
+  if (!isHydrated) {
+    return <View style={styles.loading} />;
+  }
   if (children.length === 0) {
     return <Redirect href="/parent-setup" />;
   }
 
   return (
-    <FamilyScreenFrame>
+    <FamilyScreenFrame showBack={canGoHome}>
       <Text style={styles.title}>Who's playing?</Text>
 
       <View style={styles.grid}>
@@ -62,6 +75,10 @@ export function WhosPlayingScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
   title: {
     marginTop: theme.spacing.lg,
     marginBottom: theme.spacing.lg,

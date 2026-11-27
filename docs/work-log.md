@@ -1878,3 +1878,82 @@ Nothing. Do this first.
 **Judgment call:** Easy stays snake-free (tap → letter flies to the word strip), as specified in Epic 14. The product owner expected a snake in Easy at first. Whether Easy should get a gentle snake is recorded as an open product question, not changed here.
 
 Not met or left out: nothing in the acceptance criteria except the full phone replay of Crazy!/Impossible!! (mistakes, scatter, timeout firework) and a fresh Honey Pot Flick pass, which were not re-tested by hand after the fix. The fix touched neither, but they're carried to tech debt. Not done: fixing the underlying Android measurement offset app-wide (see tech debt: it may also shift Honey Pot Flick's aim).
+
+---
+
+### Epic 38 — Fix the Exit Crash and Simplify Navigation Buttons (P0)
+
+#### Objective
+
+Tapping **Exit** in a game crashes on a phone with an uncaught exception. Fix it and make navigation consistent: one clear way back on every screen, and Exit only where it makes sense.
+
+#### What's Wrong (Reported, Then Traced)
+
+- `handleExitApp` in `PlayScreen.tsx` and `BeeLineScreen.tsx` sets `window.location.href = 'about:blank'`. That's a web-only trick. On a phone, `window.location` exists (Expo's metro runtime defines it) but setting `href` throws `NotSupportedError: Cannot set "location.href"`. This is confirmed in the dev-server log.
+- Game screens show **Home (←), Word Lists (📚) and Exit** in the top bar. The product owner isn't sure every page needs both Exit and Back, and noted Home has no Exit.
+- Platform facts: **iOS doesn't allow an app to close itself** (Apple rejects apps that do; users swipe up to leave). Android allows it (`BackHandler.exitApp()`). On web, "exit" can't close the tab either.
+
+#### User Story
+
+As a parent or child, I want one obvious way to go back from any screen, and I never want a button to crash the app.
+
+#### Acceptance Criteria
+
+- No button anywhere throws an error on phone or web.
+- **Every screen except Home has exactly one way back** (a consistent "← Back" or "← Home" in the same top-left spot), going to the screen you'd expect.
+- **Game screens have no Exit button.** Back returns to Home, where the child can pick a game again.
+- **Home:** an **Exit** button appears on Android only and closes the app (`BackHandler.exitApp()`). It's hidden on iOS and web, where apps can't close themselves.
+- The Android hardware back button behaves like the on-screen Back on every screen, and on Home it asks before closing ("Leave Mama Bear's Spelling Bee?"), so a child doesn't quit by accident.
+- An audit table in the notes lists every screen with its back target and whether it has Exit.
+
+#### Tasks
+
+- Remove `handleExitApp` and the Exit button from both game screens.
+- Add a shared top-bar Back component and use it on every non-Home screen (game screens, Word Lists, list editor, Instructions, Sticker Album, Parent View, family screens), replacing one-off back buttons.
+- Add the Android-only Exit to Home with a confirm step, and handle the hardware back button.
+- Test pure navigation helpers (back target per route, whether Exit shows per platform) where practical.
+
+#### Open Questions
+
+- Should Home's Android Exit be visible to children, or sit behind the parent area? **Recommendation:** visible but small, with the confirm step. Children are used to closing apps themselves.
+
+#### Depends On
+
+Nothing. It can run alongside Epic 37.
+
+#### Revised: Implemented
+
+**What landed:**
+- **Exit crash fixed.** The Exit buttons and `handleExitApp` (the web-only `window.location.href` trick that threw on the phone) are gone from both game screens.
+- **One shared Back button** (`src/shared/ui/BackButton.tsx`), top-left on every screen except Home. Where it goes comes from one table, `src/shared/lib/navigation/back-navigation.ts` (`getBackAction`), with tests. A test also fails if a route file in `app/` has no back rule.
+- **Android hardware back** (`useHardwareBack`) does the same as the on-screen Back while that button is showing. On Home, first-time setup and "Who's playing?" at launch (nothing to go back to), it asks "Leave Mama Bear's Spelling Bee?" first. It steps back inside the PIN steps (confirm → create, reset → enter) and cancels an open "clear words?" (Parent View) or "delete list?" (list editor) confirm, instead of leaving the screen. The Sticker Album modal closes on back, as before.
+- **Home Exit:** a small "Exit" chip, top-right, Android only (`canExitApp`). It asks before closing (`BackHandler.exitApp()`). Hidden on iOS and web.
+- Back on Final Test and Instructions moved into the normal layout flow; at the new 44pt height it was covering the title.
+- Found while verifying on SDK 58: "Who's playing?" redirected before the saved family loaded, so a cold open bounced through setup to Home. It now waits for the family, as Home and launch already did.
+
+**Audit (screen → Back goes to · Exit?):**
+
+| Screen | Back | Exit |
+|---|---|---|
+| Home | — (hardware back asks to leave) | Android only, with confirm |
+| First-time setup | — (hardware back asks to leave; steps back from "Enter the PIN again") | No |
+| Who's playing? | Home (hidden at launch when no child is picked; hardware back asks to leave) | No |
+| Honey Pot Flick, Bee Line, Final Test | Home | No |
+| Word Lists, Instructions, Parent View, Parent gate | Home | No |
+| List editor (and its "not found" state) | Word Lists | No |
+| Manage children | Parent View ("← Cancel" on the remove-child step) | No |
+| Add/Edit child | Manage children | No |
+| Sticker Album (modal on Home) | Closes back to Home | No |
+
+**Judgment calls:**
+- Every Back now reads "← Back". It used to say "← Parent View" or "← Children" in places. The remove-child confirm step keeps "← Cancel".
+- Home's Exit is visible to children, small and with a confirm (the epic's recommendation).
+- The 📚 Word Lists button stays on game screens. It goes forward, not back.
+- In the PIN steps the hardware back key steps back one step, while the on-screen Back leaves the gate for Home.
+- The game screens keep their compact top-bar look for Back (the shared button takes their style) so the game layout didn't change.
+
+**Also in this session:** Expo SDK 54 → 58 (separate commit). The phone's Expo Go only runs the latest SDK. It brought React Native 0.88, React 19.3 and TypeScript 6, plus small type fixes.
+
+**Verification:** `npm test` 258 → 265 passing. `npx tsc --noEmit` clean. `expo-doctor` 20/20. Web export builds and `npm run smoke:layout` passes at all three sizes and in all modes. A headless Chrome script tapped Back on every screen at 375×667 and 320×568, including through the PIN gate into Manage children and Edit child: 88/88 checks passed (one Back per screen, no Exit on web, the right destination, no page errors). I looked at the screenshots of every changed screen. `/code-review` found 4 issues (hardware back on PIN steps, Who's playing at launch, the inline confirms) and 2 nits; all fixed. The Android bundle builds. Because SDK 58's Metro can't build from the OneDrive folder (see tech debt), the SDK 58 checks and the phone test ran from a copy of the project outside OneDrive. **Phone (Android, Expo Go, SDK 58, 2026-11-26):** the product owner confirmed Exit works and the other screens show only a Back button.
+
+Not met or left out: the hardware back key wasn't explicitly confirmed screen by screen on the phone, and nothing was tried on iOS (both carried to tech debt). Not done: the project still lives in OneDrive, where SDK 58 can't build.

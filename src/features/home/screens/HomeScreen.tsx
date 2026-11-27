@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Platform } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
 import { useActiveChild, useFamilyStore } from '@/stores/family-store';
@@ -10,6 +10,8 @@ import { useGameSelectionStore } from '@/stores/game-selection-store';
 import { GAME_MODES, GAME_MODE_CONFIG } from '@/features/play/logic/game-modes';
 import { GAMES, GAME_CONFIG } from '@/features/play/logic/games';
 import { Character } from '@/shared/ui/Character';
+import { canExitApp } from '@/shared/lib/navigation/back-navigation';
+import { confirmExitApp, useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { StickerAlbumScreen, StickerAlbumButton } from '@/features/rewards';
 
 export function HomeScreen() {
@@ -28,6 +30,11 @@ export function HomeScreen() {
   useEffect(() => {
     lockParentArea();
   }, [lockParentArea]);
+
+  // Home is the root: Android's back key asks before closing, like the Exit button (Epic 38).
+  // Off while the Sticker Album is open, so back closes the album instead.
+  useHardwareBack(confirmExitApp, !albumOpen);
+  const showExit = canExitApp(Platform.OS);
 
   const handlePlay = () => {
     if (!activeChild) {
@@ -63,6 +70,20 @@ export function HomeScreen() {
             <Text style={styles.childChipName} numberOfLines={1}>
               {activeChild.name}
             </Text>
+          </Pressable>
+        ) : null}
+
+        {showExit ? (
+          // Android only (iOS and web apps can't close themselves). Small, top-right, and asks first.
+          <Pressable
+            testID="exit-button"
+            accessibilityRole="button"
+            accessibilityLabel="Exit the app"
+            hitSlop={6}
+            onPress={confirmExitApp}
+            style={({ pressed }) => [styles.exitChip, pressed && styles.pressed]}
+          >
+            <Text style={styles.exitChipText}>Exit</Text>
           </Pressable>
         ) : null}
 
@@ -301,6 +322,26 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#111111',
     backgroundColor: theme.colors.surface,
+  },
+  exitChip: {
+    position: 'absolute',
+    top: theme.spacing.sm,
+    right: theme.spacing.sm,
+    zIndex: 1,
+    minHeight: 44,
+    minWidth: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.sm,
+    borderRadius: 999,
+    borderWidth: 3,
+    borderColor: theme.colors.text,
+    backgroundColor: theme.colors.surface,
+  },
+  exitChipText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: theme.colors.text,
   },
   childChipName: {
     flexShrink: 1,

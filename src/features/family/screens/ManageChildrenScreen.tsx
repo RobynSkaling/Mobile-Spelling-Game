@@ -80,7 +80,7 @@ function ManageChildren() {
   }
 
   return (
-    <FamilyScreenFrame onBack={() => router.replace('/parent')} backLabel="← Parent View">
+    <FamilyScreenFrame showBack>
       <Text style={styles.title}>Children</Text>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 

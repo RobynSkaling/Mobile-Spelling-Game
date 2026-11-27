@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated, Easing, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { theme } from '@/shared/lib/theme';
+import { BackButton } from '@/shared/ui/BackButton';
 import { useActiveChild } from '@/stores/family-store';
 import { useWordListStore } from '@/stores/word-list-store';
 import { useProgressStore } from '@/stores/progress-store';
@@ -186,9 +187,7 @@ export function FinalTestScreen() {
 
   return (
     <View style={styles.container}>
-      <Pressable testID="back-button" style={styles.backButton} onPress={handleGoHome}>
-        <Text style={styles.backButtonText}>← Back</Text>
-      </Pressable>
+      <BackButton style={styles.backButton} />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.title}>🎓 Final Spelling Test</Text>
@@ -354,25 +353,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
   },
+  // Same top-left spot as the header Back on the other screens (Epic 38), in the flow so it never
+  // covers the title.
   backButton: {
-    position: 'absolute',
-    top: theme.spacing.lg,
-    left: theme.spacing.lg,
-    paddingVertical: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.sm,
-    borderRadius: 999,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 3,
-    borderColor: '#111111',
-    zIndex: 10,
-  },
-  backButtonText: {
-    fontWeight: '700',
-    color: theme.colors.text,
+    alignSelf: 'flex-start',
+    marginTop: theme.spacing.xl,
+    marginLeft: theme.spacing.lg,
+    marginBottom: theme.spacing.sm,
   },
   scrollContent: {
     padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 1.6,
+    paddingTop: theme.spacing.xs,
     paddingBottom: theme.spacing.xl * 2,
     alignItems: 'center',
   },

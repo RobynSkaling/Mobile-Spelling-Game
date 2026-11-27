@@ -30,7 +30,7 @@ function ChildEdit({ id }: { id?: string }) {
   const editing = child !== null;
 
   return (
-    <FamilyScreenFrame onBack={backToList} backLabel="← Children">
+    <FamilyScreenFrame showBack>
       <Text style={styles.title}>{editing ? `Edit ${child.name}` : 'Add a child'}</Text>
       <ChildForm
         // Remount when switching child so the form picks up the right starting values.
