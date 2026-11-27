@@ -99,6 +99,7 @@ Phase 3's goal (Section 2) is to "make the app useful for real families and scho
 - **Fixes from the first phone test (top priority):** the Exit crash and navigation (Epic 38), child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
+- **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
 
 Each epic carries **acceptance criteria** (what "done" means to product) as well as tasks, so engineering and QA share one definition of done.
 
@@ -124,6 +125,7 @@ These shape several epics, so they are stated once here rather than buried:
 | 5 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
 | 6 | 35 — Holiday sticker collections | 34 | |
 | 7 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
 
@@ -439,6 +441,52 @@ As a parent, I want to buy the full app from the parent area using my App Store 
 #### Depends On
 
 Epic 30 (parent account and gate).
+
+---
+
+### Epic 41 — Music: Wire In the Soundtrack, Plus a Parent Music Switch
+
+**Blocked: waiting on the product owner's Suno tracks** (expected in a few days). Don't start until the MP3s are in `src/assets/music/`.
+
+#### Objective
+
+Give the game its soundtrack. Four instrumental tracks are being made in Suno from the prompts in [music-soundtrack-design.md](./music-soundtrack-design.md). Wire them in at the right moments, keep them quieter than the spoken word, and let parents turn music off.
+
+#### User Stories
+
+- As a child, I want cheerful music that makes the game feel like a cartoon world.
+- As a parent, I want to turn the music off without turning off the spoken words.
+
+#### Acceptance Criteria
+
+- **Tracks registered** in `MUSIC_TRACKS` (`src/shared/lib/music/game-music-service.ts`). Today it's empty and everything is silent.
+  - `home-theme`: loops on Home.
+  - `gameplay-loop`: loops under Honey Pot Flick and Bee Line (Easy, Hard and Crazy!).
+  - `bee-line-impossible-chase`: Bee Line Impossible!! only, with the existing 1.0× → 1.4× rate ramp (Epic 23). It replaces `gameplay-loop` there; the two never play together.
+  - `victory-fanfare`: plays once when a word is completed. Gameplay music ducks (lowers) or pauses under it, then resumes.
+- **Loops are seamless:** Suno's intros and outros are trimmed (with `ffmpeg` if available, otherwise documented for the product owner to do in Audacity). The loop point has no audible gap or click.
+- **The spoken word is always clear:** music plays at a set level below speech (start at about 30–40% volume, tuned on a phone), and ducks further while a word is being spoken, if `expo-audio` allows it cleanly.
+- **Exactly one music track plays at a time.** Music stops when leaving a screen, when the app goes to the background, and on unmount (no music leaking between screens).
+- **Parent switch:** a "Music" on/off toggle in the parent area, saved **per child** (per-child settings, Epic 31), **default on**. It turns off music only, not the spoken words or sound effects. A stored-shape change bumps `schemaVersion` with a migration and test.
+- **File size:** each track is roughly 2 MB or less (re-encoded if needed), and the web export size change is noted in the notes.
+- The track-choice logic (which track for which screen and mode, and when the fanfare ducks) is pure and tested.
+- **Phone check:** the product owner hears each track on a phone speaker with the spoken word over it and confirms the word is clear.
+
+#### Tasks
+
+- Check the files the product owner dropped in, trim the loops, re-encode if large, and register them.
+- Add the pure `resolveMusicTrack(screen, game, mode)` helper and its tests. Wire it into Home, both game screens and the word-complete moment.
+- Add app-background handling (`AppState`) and screen-leave stop.
+- Add the per-child music setting, the migration and the parent toggle.
+
+#### Open Questions
+
+- Should the Final Test have its own calmer track, or stay silent so it feels like a real test? **Recommendation:** silent for now. It's a "serious challenge" and children concentrate better without music.
+- Sound effects (letter collected "pop", mistake "oops") could also come from Suno. **Recommendation:** a separate small epic once these tracks land, since `SOUND_EFFECTS` is also wired and waiting.
+
+#### Depends On
+
+The product owner's four MP3s (blocking). Epic 31's per-child settings (done).
 
 ---
 

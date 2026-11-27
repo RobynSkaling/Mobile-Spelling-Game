@@ -40,6 +40,7 @@ npm run smoke:layout -- --dist <scratch> --shots <dir>   # same, plus screenshot
 - `docs/mama-bears-spelling-bee-roadmap-and-mvp.md`: **future work only.** Product strategy plus the epics still to do.
 - `docs/work-log.md`: archive of completed epics (spec plus "Revised: Implemented" notes).
 - `docs/tech-debt.md`: everything completed epics left unfinished, grouped by type.
+- `docs/music-soundtrack-design.md`: the soundtrack's sound design and the Suno prompts for each track (Epic 41).
 - `docs-private/` (git submodule, private repo): architecture, UX, spec, and a mirror of the three docs above. The roadmap cites "architecture Section N" and "UX Step N" from there.
 
 ## Working an epic
