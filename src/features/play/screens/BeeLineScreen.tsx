@@ -169,8 +169,8 @@ export function BeeLineScreen() {
   const celebrationScale = useRef(new Animated.Value(0.5)).current;
   const confettiProgress = useRef(new Animated.Value(0)).current;
   const bannerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const containerRef = useRef<View | null>(null);
-  const fieldRef = useRef<View | null>(null);
+  const containerRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const fieldRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const resolvingRef = useRef(false);
   // -1 -> 0 -> 1 oscillation driving the mis-tapped tile's rotate wobble.
   const wobbleAnim = useRef(new Animated.Value(0)).current;

@@ -88,8 +88,8 @@ export function PlayScreen() {
   const confettiProgress = useRef(new Animated.Value(0)).current;
   const potDriftAnim = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const bannerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const containerRef = useRef<View | null>(null);
-  const fieldRef = useRef<View | null>(null);
+  const containerRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const fieldRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const resolvingRef = useRef(false);
   const fieldBoundsRef = useRef<Bounds | null>(null);
   const potCenterRef = useRef<Point | null>(null);

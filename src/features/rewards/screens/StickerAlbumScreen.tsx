@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.96 }],
   },
   popupBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.spacing.lg,

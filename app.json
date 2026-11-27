@@ -3,10 +3,16 @@
     "name": "Mama Bears Spelling Bee",
     "slug": "mama-bears-spelling-bee",
     "scheme": "mama-bears-spelling-bee",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -15,6 +21,9 @@
         "backgroundColor": "#F9D96B"
       }
     },
-    "plugins": ["expo-audio"]
+    "plugins": [
+      "expo-audio",
+      "expo-asset"
+    ]
   }
 }
