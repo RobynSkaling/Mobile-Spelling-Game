@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–32 and 37–39 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–32 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,9 +94,8 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–32 and 37–39 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children). The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–32 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Fixes from the first phone test (top priority):** small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 - **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
@@ -117,68 +116,22 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–32, 37–39 | — | Done. See work-log.md |
-| 1 | **40 — Your lists first, How to Play Bee Line** | — | Next. Small |
-| 2 | 33 — Age-based grace days | 30 (done) | |
-| 3 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 4 | 35 — Holiday sticker collections | 34 | |
-| 5 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–32, 37–40 | — | Done. See work-log.md |
+| 1 | **33 — Age-based grace days** | 30 (done) | Next |
+| 2 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 3 | 35 — Holiday sticker collections | 34 | |
+| 4 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 | — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
 
 ### Phase 3b — Fixes from the First Phone Test (do these first)
 
-The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37 (Bee Line touch), 38 (Exit crash and navigation) and 39 (child setup) are done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
+The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37–40 are all done (Bee Line touch, Exit crash and navigation, child setup, word lists and Instructions polish). They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
 
 ---
-
-### Epic 40 — Small Polish: Your Word Lists First, and How to Play Bee Line
-
-#### Objective
-
-Two small fixes from the phone test: show the parent's own word lists before the built-in ones, and explain Bee Line on the Instructions screen.
-
-#### User Stories
-
-- As a parent, I want my own word lists at the top so I don't have to scroll past the built-in lists every time.
-- As a child, I want to learn how to play Bee Line before I try it.
-
-#### Acceptance Criteria
-
-- **Word Lists:**
-  - "Your lists" (with its create-a-list control and empty-state text) comes **above** "Built-in lists" on `WordListsScreen`.
-  - With no custom lists, the empty state and the create control still sit at the top, as an invitation.
-  - Selection, edit and delete behaviour is unchanged.
-- **Instructions:**
-  - A new card, **"🐝 How to Play: Bee Line"**, sits directly under the Honey Pot Flick card, in the same style and short emoji-led lines. It covers:
-    - listening for the word, and the megaphone to hear it again;
-    - **Easy:** tap the letters in spelling order;
-    - **Hard and up:** drag the first letter (the bee's head) and steer it into the next letters in order, so the snake grows;
-    - a wrong letter or wrong order means a silly oops and try again;
-    - **Crazy!:** watch out for extra letters that aren't in the word;
-    - **Impossible!!:** beat the fuse before it runs out.
-  - The wording matches the real mechanics in `bee-line.ts` and `BeeLineScreen.tsx`. Check each line against the code.
-  - The "Game Modes" card stays as is.
-- Screenshots of both screens at 375×667.
-
-#### Tasks
-
-- Reorder the sections in `WordListsScreen.tsx` and update any test or smoke check that relies on the order (`built-in-section-label`).
-- Add the Bee Line card to `InstructionsScreen.tsx`.
-
-#### Open Questions
-
-- None.
-
-#### Depends On
-
-Nothing. If Epic 37 changes how Bee Line is controlled, update the card's wording to match.
-
----
-
 
 ### Epic 33 — Age-Based Grace Days (Editable Config)
 

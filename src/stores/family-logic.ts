@@ -172,11 +172,16 @@ export function getChildFormStatus(input: { name: string; birthMonth: number | n
   if (input.birthMonth === null || !Number.isInteger(input.birthMonth) || input.birthMonth < 1 || input.birthMonth > 12) {
     missing.push('birthMonth');
   }
+  // A name that's there but too long (e.g. saved before the limit) needs a different nudge.
+  const tooLong = name.length > MAX_CHILD_NAME_LENGTH;
+  const nameHint = tooLong ? `Use a shorter name (${MAX_CHILD_NAME_LENGTH} letters or fewer).` : 'Add a name to continue.';
   const hint =
     missing.length === 2
-      ? 'Add a name and birth month to continue.'
+      ? tooLong
+        ? `${nameHint.replace(/\.$/, '')} and choose a birth month.`
+        : 'Add a name and birth month to continue.'
       : missing[0] === 'name'
-        ? 'Add a name to continue.'
+        ? nameHint
         : missing[0] === 'birthMonth'
           ? 'Choose a birth month to continue.'
           : null;

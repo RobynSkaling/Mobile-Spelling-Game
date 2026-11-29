@@ -71,6 +71,20 @@ export function InstructionsScreen() {
           <Text style={styles.tipLine}>⬅️ Need a break? Tap Back anytime — Mama Bear keeps your honey safe until you return.</Text>
         </View>
 
+        {/* Epic 40. Each line matches bee-line.ts / BeeLineScreen.tsx: Easy is tap-only; Hard+ drag the
+            first letter (the snake's head); a wrong-order letter bounces off and the snake stays; an
+            extra letter (Crazy!: 3, Impossible!!: 5) scatters the snake; Impossible!! moves the letters
+            every try and runs a fuse. */}
+        <View testID="bee-line-how-to" style={[styles.card, styles.howToCard]}>
+          <Text style={styles.cardHeading}>🐝 How to Play: Bee Line</Text>
+          <Text style={styles.tipLine}>🔊 Listen for the word. Tap the megaphone to hear it again.</Text>
+          <Text style={styles.tipLine}>👆 Easy: tap the letters in spelling order. Each one flies up to fill the boxes.</Text>
+          <Text style={styles.tipLine}>🐍 Hard and up: drag the first letter (the bee's head) into the next letter, then the next. Your snake grows!</Text>
+          <Text style={styles.tipLine}>🙃 Wrong order? Silly oops! It bounces off. Find the right letter and keep going.</Text>
+          <Text style={styles.tipLine}>🎭 Crazy! and Impossible!!: watch out for extra letters that aren't in the word. Bump one and your snake scatters!</Text>
+          <Text style={styles.tipLine}>🧨 Impossible!!: the letters move every try. Finish the word before the fuse burns out!</Text>
+        </View>
+
         <View style={styles.card}>
           <Text style={styles.cardHeading}>🎮 Game Modes</Text>
           {GAME_MODES.map((mode) => (

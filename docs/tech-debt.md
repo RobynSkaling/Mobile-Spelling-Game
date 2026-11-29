@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–32 and 37–39, 2026-11-29.
+Last full sweep: Epics 1–32 and 37–40, 2026-11-29.
 
 ---
 
@@ -93,7 +93,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 
 ## 5. Open product/UX decisions
 
-- [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions (Epic 40) make the difference obvious. *(Epic 37)*
+- [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions make the difference obvious. Epic 40 added a Bee Line card that says Easy is tap-only and the snake starts at Hard; see whether that is enough on the next playtest. *(Epics 37, 40)*
 - [ ] **Child setup wording (Epic 39 judgment calls):** the form's button says "Add child" and "Done, let's play!" is on the "Your family" step; duplicate child names are now blocked ("Try a nickname!"); "Done" with 2+ children goes to "Who's playing?". Confirm or override. *(Epic 39)*
 - [ ] **Navigation wording and placement (Epic 38 judgment calls):** every Back now reads "← Back" (was "← Parent View"/"← Children" in places); Home's Android Exit is visible to children (small, with a confirm); the 📚 Word Lists shortcut stays on game screens; in PIN steps the hardware back key steps back one step while on-screen Back leaves for Home. Confirm or override. *(Epic 38)*
 - [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
@@ -129,6 +129,7 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Grace-day policy is a placeholder~~: replaced by age-based grace, scheduled as Epic 33.
 - ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
 - ~~Final Test history UI~~: added to Parent View reports, Epic 32.
+- ~~Own word lists buried under the built-in ones; no Bee Line how-to on Instructions~~: Epic 40.
 - ~~Child form looks ready (green) while empty; setup assumes one child~~: grey "not ready" button with a hint, and a "Your family" step. Epic 39.
 - ~~Parent gate could offer to create a new PIN on a cold open (before the saved family loaded)~~: gate and setup now wait for the family. Epic 39.
 - ~~Exit button crashes on the phone~~: Exit removed from game screens; Android-only Exit with a confirm on Home. Epic 38 (phone-confirmed 2026-11-26).

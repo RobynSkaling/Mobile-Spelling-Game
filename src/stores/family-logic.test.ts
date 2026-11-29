@@ -150,6 +150,14 @@ describe('getChildFormStatus', () => {
     assert.deepEqual(getChildFormStatus({ name: ' Ava ', birthMonth: 12 }), { ready: true, missing: [], hint: null });
   });
 
+  it('asks for a shorter name when the name is too long, not for a name', () => {
+    assert.equal(getChildFormStatus({ name: 'x'.repeat(30), birthMonth: 2 }).hint, 'Use a shorter name (24 letters or fewer).');
+    assert.equal(
+      getChildFormStatus({ name: 'x'.repeat(30), birthMonth: null }).hint,
+      'Use a shorter name (24 letters or fewer) and choose a birth month.',
+    );
+  });
+
   it('rejects an out-of-range month or an over-long name', () => {
     assert.deepEqual(getChildFormStatus({ name: 'Ava', birthMonth: 13 }).missing, ['birthMonth']);
     assert.deepEqual(getChildFormStatus({ name: 'x'.repeat(25), birthMonth: 1 }).missing, ['name']);

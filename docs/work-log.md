@@ -2025,3 +2025,68 @@ Nothing.
 **Verification:** `npm test` 265 → 277 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. A headless Chrome script ran the whole setup at 375×667 and 320×568: 56/56 checks passed. It covered the empty, partly filled and ready form (button colour, disabled state, hint text); the family step with 1, 2 and 6 children; Cancel; duplicate name shown inline; Done → Home (1 child) and → Who's playing (2+); Manage children wording; and Add Child's form readiness. Epic 38's Back-navigation script still passes 88/88. I looked at screenshots of the empty, partly filled and ready form, the family step with 1, 2 and 6 children, and Manage children. `/code-review` found 4 important issues and 4 nits. Fixed: editing an existing same-name pair, setup jumping to Home if the store update and step change don't land in one render, names differing only in spacing, and the 24-letter limit repeated in 3 places. Left (see tech debt): a blank screen if the saved family can't be read, and the family step being skipped if the app closes mid-setup. The Android bundle builds. Not tried on a phone. All checks ran from a copy outside OneDrive (SDK 58 can't build in OneDrive).
 
 Not met or left out: nothing in the acceptance criteria. Not done: phone check of the new setup flow and form on Android and iOS; recovering from an unreadable saved family; resuming "Your family" after the app closes mid-setup.
+
+---
+
+### Epic 40 — Small Polish: Your Word Lists First, and How to Play Bee Line
+
+#### Objective
+
+Two small fixes from the phone test: show the parent's own word lists before the built-in ones, and explain Bee Line on the Instructions screen.
+
+#### User Stories
+
+- As a parent, I want my own word lists at the top so I don't have to scroll past the built-in lists every time.
+- As a child, I want to learn how to play Bee Line before I try it.
+
+#### Acceptance Criteria
+
+- **Word Lists:**
+  - "Your lists" (with its create-a-list control and empty-state text) comes **above** "Built-in lists" on `WordListsScreen`.
+  - With no custom lists, the empty state and the create control still sit at the top, as an invitation.
+  - Selection, edit and delete behaviour is unchanged.
+- **Instructions:**
+  - A new card, **"🐝 How to Play: Bee Line"**, sits directly under the Honey Pot Flick card, in the same style and short emoji-led lines. It covers:
+    - listening for the word, and the megaphone to hear it again;
+    - **Easy:** tap the letters in spelling order;
+    - **Hard and up:** drag the first letter (the bee's head) and steer it into the next letters in order, so the snake grows;
+    - a wrong letter or wrong order means a silly oops and try again;
+    - **Crazy!:** watch out for extra letters that aren't in the word;
+    - **Impossible!!:** beat the fuse before it runs out.
+  - The wording matches the real mechanics in `bee-line.ts` and `BeeLineScreen.tsx`. Check each line against the code.
+  - The "Game Modes" card stays as is.
+- Screenshots of both screens at 375×667.
+
+#### Tasks
+
+- Reorder the sections in `WordListsScreen.tsx` and update any test or smoke check that relies on the order (`built-in-section-label`).
+- Add the Bee Line card to `InstructionsScreen.tsx`.
+
+#### Open Questions
+
+- None.
+
+#### Depends On
+
+Nothing. If Epic 37 changes how Bee Line is controlled, update the card's wording to match.
+
+#### Revised: Implemented
+
+**What landed:**
+- **Word Lists (`WordListsScreen.tsx`):** "Your lists" comes first, with its cards, the empty-state text and the "Create a new list" box, then "Built-in lists". With no custom lists, the invitation text and the create box sit at the top of the first screen. Selection, edit and delete are unchanged. New test IDs: `your-lists-section-label` and `create-list-card` (`built-in-section-label` kept). Nothing else relied on the old order.
+- **Instructions (`InstructionsScreen.tsx`):** a new "🐝 How to Play: Bee Line" card directly under the Honey Pot Flick card, in the same style. Each line was checked against `bee-line.ts` and `BeeLineScreen.tsx`:
+  - 🔊 listen, and the megaphone to hear it again;
+  - 👆 Easy: tap the letters in spelling order; each flies up to fill the boxes (Easy is `input: 'tap'`);
+  - 🐍 Hard and up: drag the first letter (the bee's head) into the next letters, and the snake grows (`input: 'drag'`, `showTowedTrail`);
+  - 🙃 wrong order: a silly oops, it bounces off and the snake stays (`wrongOrderPolicy: 'keep-chain'`);
+  - 🎭 Crazy! and Impossible!!: extra letters that aren't in the word, and bumping one scatters the snake (3 and 5 decoys, `wrongLetterPolicy: 'break-chain'`);
+  - 🧨 Impossible!!: the letters move every try, and finish before the fuse burns out (`randomizePositionsPerAttempt`, `timer`).
+  - The "Game Modes" card is unchanged.
+- **Small fix from review:** the child form's hint now says "Use a shorter name (24 letters or fewer)." when a saved name is over the limit, instead of "Add a name to continue." (Epic 39 follow-up.)
+
+**Judgment calls:**
+- The spec's line "a wrong letter or wrong order means a silly oops" was split, because the code treats them differently: wrong order bounces off and the snake stays; an extra letter scatters the snake. The extra-letter warning covers Impossible!! as well as Crazy!, since both have them.
+
+**Verification:** `npm test` 277 → 278 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. A headless Chrome script at 375×667 and 320×568 passed 36/36 checks. It checked the order (Your lists, then the create box, then Built-in, with and without a custom list), that the create box is on the first screen, and that select, edit and delete still work. On Instructions it checked the Bee Line card sits between Honey Pot Flick and Game Modes and mentions each mechanic, with no page errors. Epic 38's Back script (88/88) and Epic 39's setup script (56/56) still pass. I looked at screenshots of Word Lists (empty and with a custom list) and the Instructions card at both sizes. `/code-review`: fixed the card wording and the overlong-name hint. The rest were Epic 39 items already in tech debt. No phone check needed: no gestures, navigation or platform APIs changed. Checks ran from a copy outside OneDrive.
+
+Not met or left out: nothing. Not done: none.

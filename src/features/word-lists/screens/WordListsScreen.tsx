@@ -45,19 +45,9 @@ export function WordListsScreen() {
       </View>
 
       <ScrollView testID="word-lists-scroll" contentContainerStyle={styles.scrollContent}>
-        <Text testID="built-in-section-label" style={styles.sectionLabel}>Built-in lists</Text>
-        {BUILT_IN_WORD_LISTS.map((list) => (
-          <ListCard
-            key={list.id}
-            name={list.name}
-            wordCount={list.words.length}
-            badge={`Age ${list.ageGroup}`}
-            isSelected={list.id === selectedListId}
-            onSelect={() => selectList(list.id)}
-          />
-        ))}
-
-        <Text style={styles.sectionLabel}>Your lists</Text>
+        {/* The parent's own lists come first (Epic 40), with the create box right under them as an
+            invitation when there are none yet. Built-in lists follow. */}
+        <Text testID="your-lists-section-label" style={[styles.sectionLabel, styles.firstSectionLabel]}>Your lists</Text>
         {customLists.length === 0 ? (
           <Text style={styles.emptyText}>No custom lists yet — create one below using words from school homework!</Text>
         ) : null}
@@ -77,7 +67,7 @@ export function WordListsScreen() {
           />
         ))}
 
-        <View style={styles.createCard}>
+        <View testID="create-list-card" style={styles.createCard}>
           <Text style={styles.createLabel}>
             {atListCap ? `You have the maximum of ${MAX_CUSTOM_LISTS} lists` : 'Create a new list'}
           </Text>
@@ -99,6 +89,18 @@ export function WordListsScreen() {
             </>
           ) : null}
         </View>
+
+        <Text testID="built-in-section-label" style={styles.sectionLabel}>Built-in lists</Text>
+        {BUILT_IN_WORD_LISTS.map((list) => (
+          <ListCard
+            key={list.id}
+            name={list.name}
+            wordCount={list.words.length}
+            badge={`Age ${list.ageGroup}`}
+            isSelected={list.id === selectedListId}
+            onSelect={() => selectList(list.id)}
+          />
+        ))}
       </ScrollView>
     </View>
   );
@@ -202,6 +204,9 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: theme.spacing.lg,
     paddingBottom: theme.spacing.xl * 2,
+  },
+  firstSectionLabel: {
+    marginTop: 0,
   },
   sectionLabel: {
     fontSize: 15,
