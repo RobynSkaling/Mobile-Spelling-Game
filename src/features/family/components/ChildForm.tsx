@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { theme } from '@/shared/lib/theme';
-import { BIRTH_YEAR_RANGE, ChildInput } from '@/stores/family-logic';
+import { BIRTH_YEAR_RANGE, ChildInput, getChildFormStatus, MAX_CHILD_NAME_LENGTH } from '@/stores/family-logic';
 import { AVATARS, ChildAvatar } from './ChildAvatar';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -28,9 +28,12 @@ export function ChildForm({ initial, submitLabel, onSubmit, onCancel }: ChildFor
   const minYear = currentYear - BIRTH_YEAR_RANGE.maxAge;
   const maxYear = currentYear - BIRTH_YEAR_RANGE.minAge;
 
+  // Epic 39: the button only looks ready (green) once name and birth month are filled in, with a
+  // short line saying what's still missing. Store errors (e.g. a duplicate name) still show on submit.
+  const status = getChildFormStatus({ name, birthMonth });
+
   const handleSubmit = () => {
-    if (birthMonth === null) {
-      setError('Please choose a birth month.');
+    if (!status.ready || birthMonth === null) {
       return;
     }
     setError(onSubmit({ name, avatar, birthMonth, birthYear }));
@@ -38,7 +41,9 @@ export function ChildForm({ initial, submitLabel, onSubmit, onCancel }: ChildFor
 
   return (
     <View style={styles.form}>
-      <Text style={styles.label}>Name</Text>
+      <Text style={styles.label}>
+        Name <Text style={styles.required}>· required</Text>
+      </Text>
       <TextInput
         testID="child-name-input"
         value={name}
@@ -49,7 +54,7 @@ export function ChildForm({ initial, submitLabel, onSubmit, onCancel }: ChildFor
         placeholder="Child's name"
         style={styles.input}
         autoCapitalize="words"
-        maxLength={24}
+        maxLength={MAX_CHILD_NAME_LENGTH}
       />
 
       <Text style={styles.label}>Avatar</Text>
@@ -70,7 +75,9 @@ export function ChildForm({ initial, submitLabel, onSubmit, onCancel }: ChildFor
         })}
       </View>
 
-      <Text style={styles.label}>Birth month</Text>
+      <Text style={styles.label}>
+        Birth month <Text style={styles.required}>· required</Text>
+      </Text>
       <View style={styles.wrapRow}>
         {MONTHS.map((month, index) => {
           const value = index + 1;
@@ -133,12 +140,20 @@ export function ChildForm({ initial, submitLabel, onSubmit, onCancel }: ChildFor
         <Pressable
           testID="child-form-submit"
           accessibilityRole="button"
+          accessibilityState={{ disabled: !status.ready }}
+          accessibilityHint={status.hint ?? undefined}
+          disabled={!status.ready}
           onPress={handleSubmit}
-          style={[styles.button, styles.submitButton]}
+          style={[styles.button, status.ready ? styles.submitButton : styles.submitInactive]}
         >
-          <Text style={[styles.buttonText, styles.submitText]}>{submitLabel}</Text>
+          <Text style={[styles.buttonText, status.ready ? styles.submitText : styles.submitInactiveText]}>{submitLabel}</Text>
         </Pressable>
       </View>
+      {status.hint ? (
+        <Text testID="child-form-hint" style={styles.hint}>
+          {status.hint}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -265,5 +280,24 @@ const styles = StyleSheet.create({
   },
   submitText: {
     color: theme.colors.surface,
+  },
+  submitInactive: {
+    backgroundColor: theme.colors.inactive,
+    borderColor: theme.colors.muted,
+  },
+  submitInactiveText: {
+    color: theme.colors.muted,
+  },
+  hint: {
+    marginTop: theme.spacing.xs,
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.muted,
+    textAlign: 'center',
+  },
+  required: {
+    fontSize: 11,
+    color: theme.colors.muted,
+    letterSpacing: 0.5,
   },
 });

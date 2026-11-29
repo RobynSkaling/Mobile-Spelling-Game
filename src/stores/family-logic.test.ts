@@ -2,12 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addChild,
+  canAddChild,
   ChildInput,
   createEmptyFamily,
   createParentPin,
+  duplicateNameError,
   FamilyState,
   getActiveChild,
   getAge,
+  getChildFormStatus,
   getGateDestination,
   getLaunchRoute,
   hasParentPin,
@@ -19,6 +22,7 @@ import {
   setActiveChild,
   suggestAvatar,
   updateChild,
+  validateChildInput,
   verifyPin,
 } from './family-logic';
 
@@ -121,6 +125,102 @@ describe('addChild', () => {
     assert.match(addChild(createEmptyFamily(), kid('A', { birthMonth: 13 }), meta).error!, /month/);
     assert.match(addChild(createEmptyFamily(), kid('A', { birthYear: YEAR }), meta).error!, /year/);
     assert.match(addChild(createEmptyFamily(), kid('A', { birthYear: 1990 }), meta).error!, /year/);
+  });
+});
+
+describe('getChildFormStatus', () => {
+  it('is not ready, and asks for both, when name and month are empty', () => {
+    assert.deepEqual(getChildFormStatus({ name: '', birthMonth: null }), {
+      ready: false,
+      missing: ['name', 'birthMonth'],
+      hint: 'Add a name and birth month to continue.',
+    });
+  });
+
+  it('treats a name of only spaces as missing', () => {
+    assert.deepEqual(getChildFormStatus({ name: '   ', birthMonth: 4 }).missing, ['name']);
+  });
+
+  it('asks for just the name or just the month when one is filled in', () => {
+    assert.equal(getChildFormStatus({ name: '', birthMonth: 4 }).hint, 'Add a name to continue.');
+    assert.equal(getChildFormStatus({ name: 'Ava', birthMonth: null }).hint, 'Choose a birth month to continue.');
+  });
+
+  it('is ready with no hint when name and month are valid', () => {
+    assert.deepEqual(getChildFormStatus({ name: ' Ava ', birthMonth: 12 }), { ready: true, missing: [], hint: null });
+  });
+
+  it('rejects an out-of-range month or an over-long name', () => {
+    assert.deepEqual(getChildFormStatus({ name: 'Ava', birthMonth: 13 }).missing, ['birthMonth']);
+    assert.deepEqual(getChildFormStatus({ name: 'x'.repeat(25), birthMonth: 1 }).missing, ['name']);
+  });
+
+  it('agrees with validateChildInput on what is ready', () => {
+    const year = 2026;
+    for (const input of [
+      { name: '', birthMonth: 3 },
+      { name: 'Max', birthMonth: 3 },
+      { name: 'Max', birthMonth: 0 },
+    ]) {
+      const ready = getChildFormStatus(input).ready;
+      const valid = validateChildInput({ ...input, avatar: '🐝', birthYear: year - 6 }, year) === null;
+      assert.equal(ready, valid, JSON.stringify(input));
+    }
+  });
+});
+
+describe('duplicate names', () => {
+  const meta = (id: string) => ({ id, createdAt: 0, currentYear: 2026 });
+  const input = (name: string): ChildInput => ({ name, avatar: '🐝', birthMonth: 3, birthYear: 2019 });
+  const withAva = () => {
+    const result = addChild(createEmptyFamily(), input('Ava'), meta('a'));
+    assert.ok(result.family);
+    return result.family;
+  };
+
+  it('rejects adding a second child with the same name, ignoring case and spaces', () => {
+    const result = addChild(withAva(), input('  ava '), meta('b'));
+    assert.equal(result.family, null);
+    assert.equal(result.error, "There's already a child called Ava. Try a nickname!");
+  });
+
+  it('lets a child keep their own name when edited, but not take a sibling\'s', () => {
+    const two = addChild(withAva(), input('Ben'), meta('b')).family;
+    assert.ok(two);
+    assert.equal(updateChild(two, 'a', input('Ava'), 2026).error, null);
+    assert.equal(updateChild(two, 'b', input('AVA'), 2026).error, "There's already a child called Ava. Try a nickname!");
+  });
+
+  it('treats names that differ only in spacing as the same', () => {
+    const roseFamily = addChild(createEmptyFamily(), input('Ava Rose'), meta('a')).family;
+    assert.ok(roseFamily);
+    assert.notEqual(addChild(roseFamily, input('ava   rose'), meta('b')).error, null);
+  });
+
+  it('still lets a family with an older same-name pair edit them without renaming', () => {
+    const twins: FamilyState = {
+      ...createEmptyFamily(),
+      children: [
+        { id: 'a', name: 'Sam', avatar: '🐝', birthMonth: 3, birthYear: 2019, createdAt: 0 },
+        { id: 'b', name: 'Sam', avatar: '🦊', birthMonth: 3, birthYear: 2019, createdAt: 0 },
+      ],
+      activeChildId: 'a',
+    };
+    assert.equal(updateChild(twins, 'b', { ...input('Sam'), avatar: '🐸' }, 2026).error, null);
+  });
+
+  it('reports the name clash without touching other validation', () => {
+    assert.equal(duplicateNameError([], 'Ava'), null);
+    assert.equal(addChild(withAva(), input(''), meta('b')).error, 'Please enter a name.');
+  });
+});
+
+describe('canAddChild', () => {
+  it('allows adding until the family has MAX_CHILDREN', () => {
+    const child = (id: string) => ({ id, name: id, avatar: '🐝', birthMonth: 1, birthYear: 2019, createdAt: 0 });
+    assert.equal(canAddChild({ children: [] }), true);
+    assert.equal(canAddChild({ children: Array.from({ length: MAX_CHILDREN - 1 }, (_, i) => child(`c${i}`)) }), true);
+    assert.equal(canAddChild({ children: Array.from({ length: MAX_CHILDREN }, (_, i) => child(`c${i}`)) }), false);
   });
 });
 

@@ -1957,3 +1957,71 @@ Nothing. It can run alongside Epic 37.
 **Verification:** `npm test` 258 → 265 passing. `npx tsc --noEmit` clean. `expo-doctor` 20/20. Web export builds and `npm run smoke:layout` passes at all three sizes and in all modes. A headless Chrome script tapped Back on every screen at 375×667 and 320×568, including through the PIN gate into Manage children and Edit child: 88/88 checks passed (one Back per screen, no Exit on web, the right destination, no page errors). I looked at the screenshots of every changed screen. `/code-review` found 4 issues (hardware back on PIN steps, Who's playing at launch, the inline confirms) and 2 nits; all fixed. The Android bundle builds. Because SDK 58's Metro can't build from the OneDrive folder (see tech debt), the SDK 58 checks and the phone test ran from a copy of the project outside OneDrive. **Phone (Android, Expo Go, SDK 58, 2026-11-26):** the product owner confirmed Exit works and the other screens show only a Back button.
 
 Not met or left out: the hardware back key wasn't explicitly confirmed screen by screen on the phone, and nothing was tried on iOS (both carried to tech debt). Not done: the project still lives in OneDrive, where SDK 58 can't build.
+
+---
+
+### Epic 39 — Child Setup: Clear Form Feedback and Adding More Children
+
+#### Objective
+
+Make the "Add your child" form obviously not ready until it's complete, and let a parent add every child during first-time setup, instead of the app assuming one child and jumping to Home.
+
+#### What's Wrong (Reported)
+
+- The submit button on the child form (`ChildForm.tsx`, used by first-time setup and Add/Edit Child) is **bright green, as if ready, even when required fields are empty**. Nothing up front says what's missing; an error only appears after tapping.
+- First-time setup (`ParentSetupScreen.tsx`) goes straight to Home after the first child is saved. There's no prompt to add a brother or sister, and the way to add more later (Parent View → Manage children) isn't discoverable during setup.
+
+#### User Stories
+
+- As a parent, I want to see at a glance what I still need to fill in, and a button that only looks ready when it is.
+- As a parent with more than one child, I want to add all my children while I'm setting up.
+
+#### Acceptance Criteria
+
+- **Form feedback:**
+  - Required fields (name and birth month) are marked as required.
+  - Until all required fields are valid, the submit button looks clearly inactive: grey, not green, and announced as disabled to screen readers. Under it, a short line says what's missing, e.g. "Add a name and birth month to continue."
+  - When everything is valid, the button turns green and the hint disappears.
+  - Errors from the store (e.g. a duplicate name) still show inline after submitting.
+  - The same behaviour applies to the setup form and the Add/Edit Child screen.
+  - The ready/missing logic is a pure, tested function (`getChildFormStatus(input)` → `{ ready, missing[] }`).
+- **Adding more children during setup:**
+  - After the first child is saved, setup shows a "Your family" step: the children added so far (avatar and name), a big **"+ Add another child"** button, and a **"Done, let's play!"** button.
+  - "+ Add another child" opens the same form, then returns to "Your family". It respects `MAX_CHILDREN` (6) and hides the add button at the limit with a short note.
+  - "Done" goes to Home with the first child active (or to "Who's playing?" if there are 2 or more children; follow the existing launch routing).
+  - Parent View's Manage children shows the same "+ Add another child" wording, so the action is recognisable later.
+- Verified with headless Chrome screenshots: empty form, partly filled, ready, and the family step with 1 and 2 children.
+
+#### Tasks
+
+- Add `getChildFormStatus` and its tests. Wire it into `ChildForm` for the disabled style, accessibility state and hint line.
+- Add the "Your family" step to `ParentSetupScreen`.
+- Align the wording on `ManageChildrenScreen`.
+
+#### Open Questions
+
+- After "Done" with several children, go to Home with the first child, or to "Who's playing?"? **Recommendation:** "Who's playing?", so the right child starts.
+
+#### Depends On
+
+Nothing.
+
+#### Revised: Implemented
+
+**What landed:**
+- **`getChildFormStatus({ name, birthMonth })` → `{ ready, missing[], hint }`** in `family-logic.ts`, with tests. Also `canAddChild` and one `MAX_CHILD_NAME_LENGTH` constant shared by the validator, the status check and the text box.
+- **Child form (`ChildForm.tsx`, used by setup and Add/Edit Child):** Name and Birth month are labelled "· required". Until both are valid, the button is grey (new theme token `inactive`), can't be tapped, and is announced as disabled. Under it, one line says what's missing ("Add a name and birth month to continue.", "Add a name to continue." or "Choose a birth month to continue."). When ready it turns green and the line disappears. Store errors still show inline after tapping.
+- **Duplicate names are now rejected** ("There's already a child called Ava. Try a nickname!"), ignoring case and spacing. The epic assumed this check already existed; it didn't. Edits only check when the name changes, so a family that already has two children with one name can still edit them.
+- **"Your family" step in first-time setup (`ParentSetupScreen.tsx`):** after the first child is saved, setup lists the children (avatar and name), with a big "+ Add another child" and "Done, let's play!". Add another opens a fresh form (with Cancel) and comes back. At 6 children the add button is replaced by a short note. "Done" follows launch routing: 1 child → Home, 2+ → "Who's playing?". Each new sibling starts with an avatar nobody has yet. The Android back key on "Add another child" returns to "Your family".
+- **Manage children** now says "+ Add another child".
+- **Fixed in passing:** the parent gate and setup decided "is there a PIN yet?" before the saved family had loaded. On a cold open (for example a web refresh on the gate) the gate offered to *create a new parent PIN*, which would let anyone replace it. Both now wait for the saved family.
+
+**Judgment calls:**
+- The setup form's button now says "Add child" (it used to say "Let's play!" and go straight Home); "Done, let's play!" is on the family step.
+- "Done" with 2+ children goes to "Who's playing?" (the epic's recommendation).
+- Duplicate names are blocked, since the spec's example error didn't exist yet.
+- Step labels: "Step 1 of 2 · Grown-up PIN", "Step 2 of 2 · Add your child", then "All set · Your family".
+
+**Verification:** `npm test` 265 → 277 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. A headless Chrome script ran the whole setup at 375×667 and 320×568: 56/56 checks passed. It covered the empty, partly filled and ready form (button colour, disabled state, hint text); the family step with 1, 2 and 6 children; Cancel; duplicate name shown inline; Done → Home (1 child) and → Who's playing (2+); Manage children wording; and Add Child's form readiness. Epic 38's Back-navigation script still passes 88/88. I looked at screenshots of the empty, partly filled and ready form, the family step with 1, 2 and 6 children, and Manage children. `/code-review` found 4 important issues and 4 nits. Fixed: editing an existing same-name pair, setup jumping to Home if the store update and step change don't land in one render, names differing only in spacing, and the 24-letter limit repeated in 3 places. Left (see tech debt): a blank screen if the saved family can't be read, and the family step being skipped if the app closes mid-setup. The Android bundle builds. Not tried on a phone. All checks ran from a copy outside OneDrive (SDK 58 can't build in OneDrive).
+
+Not met or left out: nothing in the acceptance criteria. Not done: phone check of the new setup flow and form on Android and iOS; recovering from an unreadable saved family; resuming "Your family" after the app closes mid-setup.

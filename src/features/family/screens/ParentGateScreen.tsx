@@ -17,6 +17,16 @@ type Mode = 'enter' | 'create' | 'confirm' | 'challenge';
  * a speed bump for children, not a security boundary (product-accepted). No child data is touched.
  */
 export function ParentGateScreen() {
+  // Decide "enter PIN" vs "create PIN" only once the saved family has loaded. Before that the PIN
+  // looks unset, and a cold open (e.g. a web refresh) would offer to replace the parent PIN.
+  const isHydrated = useFamilyStore((state) => state.isHydrated);
+  if (!isHydrated) {
+    return <View style={styles.loading} />;
+  }
+  return <ParentGate />;
+}
+
+function ParentGate() {
   const params = useLocalSearchParams<{ next?: string }>();
   const next = getGateDestination(params.next);
   const parent = useFamilyStore((state) => state.parent);
@@ -158,6 +168,10 @@ export function ParentGateScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
   card: {
     alignSelf: 'stretch',
     alignItems: 'center',

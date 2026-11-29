@@ -14,6 +14,9 @@ export const theme = {
     // a failure color: `primary` stays reserved for wrong/miss. Provisional per UX Step 22 (flagged
     // optional there) — swap for `muted`/lightened `secondary` if a device check says otherwise.
     rest: '#C9C3F5',
+    // Light grey for a button that isn't ready yet (Epic 39's child form). Reads as "not yet", not
+    // as an error; text on it uses `muted`.
+    inactive: '#C4C4CC',
   },
   spacing: {
     xs: 8,

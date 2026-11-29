@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–32, 37 and 38 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–32 and 37–39 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–32, 37 and 38 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation). The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–32 and 37–39 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children). The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Fixes from the first phone test (top priority):** child setup feedback and adding more children (Epic 39), and small polish (Epic 40).
+- **Fixes from the first phone test (top priority):** small polish (Epic 40).
 - **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 - **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
@@ -117,70 +117,21 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–32, 37, 38 | — | Done. See work-log.md |
-| 1 | **39 — Child setup feedback & adding more children** | — | Next |
-| 2 | 40 — Your lists first, How to Play Bee Line | — | Small |
-| 3 | 33 — Age-based grace days | 30 (done) | |
-| 4 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 5 | 35 — Holiday sticker collections | 34 | |
-| 6 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–32, 37–39 | — | Done. See work-log.md |
+| 1 | **40 — Your lists first, How to Play Bee Line** | — | Next. Small |
+| 2 | 33 — Age-based grace days | 30 (done) | |
+| 3 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 4 | 35 — Holiday sticker collections | 34 | |
+| 5 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 | — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
 
 ### Phase 3b — Fixes from the First Phone Test (do these first)
 
-The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37 (Bee Line touch) and 38 (Exit crash and navigation) are done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
+The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37 (Bee Line touch), 38 (Exit crash and navigation) and 39 (child setup) are done. They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 39 — Child Setup: Clear Form Feedback and Adding More Children
-
-#### Objective
-
-Make the "Add your child" form obviously not ready until it's complete, and let a parent add every child during first-time setup, instead of the app assuming one child and jumping to Home.
-
-#### What's Wrong (Reported)
-
-- The submit button on the child form (`ChildForm.tsx`, used by first-time setup and Add/Edit Child) is **bright green, as if ready, even when required fields are empty**. Nothing up front says what's missing; an error only appears after tapping.
-- First-time setup (`ParentSetupScreen.tsx`) goes straight to Home after the first child is saved. There's no prompt to add a brother or sister, and the way to add more later (Parent View → Manage children) isn't discoverable during setup.
-
-#### User Stories
-
-- As a parent, I want to see at a glance what I still need to fill in, and a button that only looks ready when it is.
-- As a parent with more than one child, I want to add all my children while I'm setting up.
-
-#### Acceptance Criteria
-
-- **Form feedback:**
-  - Required fields (name and birth month) are marked as required.
-  - Until all required fields are valid, the submit button looks clearly inactive: grey, not green, and announced as disabled to screen readers. Under it, a short line says what's missing, e.g. "Add a name and birth month to continue."
-  - When everything is valid, the button turns green and the hint disappears.
-  - Errors from the store (e.g. a duplicate name) still show inline after submitting.
-  - The same behaviour applies to the setup form and the Add/Edit Child screen.
-  - The ready/missing logic is a pure, tested function (`getChildFormStatus(input)` → `{ ready, missing[] }`).
-- **Adding more children during setup:**
-  - After the first child is saved, setup shows a "Your family" step: the children added so far (avatar and name), a big **"+ Add another child"** button, and a **"Done, let's play!"** button.
-  - "+ Add another child" opens the same form, then returns to "Your family". It respects `MAX_CHILDREN` (6) and hides the add button at the limit with a short note.
-  - "Done" goes to Home with the first child active (or to "Who's playing?" if there are 2 or more children; follow the existing launch routing).
-  - Parent View's Manage children shows the same "+ Add another child" wording, so the action is recognisable later.
-- Verified with headless Chrome screenshots: empty form, partly filled, ready, and the family step with 1 and 2 children.
-
-#### Tasks
-
-- Add `getChildFormStatus` and its tests. Wire it into `ChildForm` for the disabled style, accessibility state and hint line.
-- Add the "Your family" step to `ParentSetupScreen`.
-- Align the wording on `ManageChildrenScreen`.
-
-#### Open Questions
-
-- After "Done" with several children, go to Home with the first child, or to "Who's playing?"? **Recommendation:** "Who's playing?", so the right child starts.
-
-#### Depends On
-
-Nothing.
 
 ---
 

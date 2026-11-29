@@ -132,7 +132,7 @@ function ManageChildren() {
         onPress={() => router.replace('/child-edit')}
         style={[styles.button, styles.addButton, atLimit && styles.disabled]}
       >
-        <Text style={[styles.buttonText, styles.addText]}>＋ Add a child</Text>
+        <Text style={[styles.buttonText, styles.addText]}>＋ Add another child</Text>
       </Pressable>
       <Text style={styles.limit}>
         {atLimit ? `That's the most children a family can have (${MAX_CHILDREN}).` : `Up to ${MAX_CHILDREN} children.`}

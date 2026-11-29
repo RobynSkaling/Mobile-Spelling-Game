@@ -14,6 +14,9 @@ export const MAX_CHILDREN = 6;
 
 export const PIN_LENGTH = 4;
 
+/** Longest child name the form and store accept. */
+export const MAX_CHILD_NAME_LENGTH = 24;
+
 export type ChildProfile = {
   id: string;
   name: string;
@@ -128,8 +131,8 @@ export function validateChildInput(input: ChildInput, currentYear: number): stri
   if (input.name.trim().length === 0) {
     return 'Please enter a name.';
   }
-  if (input.name.trim().length > 24) {
-    return 'Please use a shorter name (24 letters or fewer).';
+  if (input.name.trim().length > MAX_CHILD_NAME_LENGTH) {
+    return `Please use a shorter name (${MAX_CHILD_NAME_LENGTH} letters or fewer).`;
   }
   if (!Number.isInteger(input.birthMonth) || input.birthMonth < 1 || input.birthMonth > 12) {
     return 'Please choose a birth month.';
@@ -144,6 +147,61 @@ export function validateChildInput(input: ChildInput, currentYear: number): stri
   return null;
 }
 
+// --- Child form readiness (Epic 39) ------------------------------------------------------------
+
+export type ChildFormField = 'name' | 'birthMonth';
+
+export type ChildFormStatus = {
+  /** True when every required field is filled in, so the submit button can look ready. */
+  ready: boolean;
+  /** Required fields still missing, in form order. */
+  missing: ChildFormField[];
+  /** One short line saying what's missing, e.g. "Add a name and birth month to continue." Null when ready. */
+  hint: string | null;
+};
+
+/** What the child form still needs before it can be submitted. Birth year always has a value (it's
+ *  a stepper with a default), so only name and birth month can be missing. Store-side checks (e.g. a
+ *  duplicate name) still run on submit. */
+export function getChildFormStatus(input: { name: string; birthMonth: number | null }): ChildFormStatus {
+  const missing: ChildFormField[] = [];
+  const name = input.name.trim();
+  if (name.length === 0 || name.length > MAX_CHILD_NAME_LENGTH) {
+    missing.push('name');
+  }
+  if (input.birthMonth === null || !Number.isInteger(input.birthMonth) || input.birthMonth < 1 || input.birthMonth > 12) {
+    missing.push('birthMonth');
+  }
+  const hint =
+    missing.length === 2
+      ? 'Add a name and birth month to continue.'
+      : missing[0] === 'name'
+        ? 'Add a name to continue.'
+        : missing[0] === 'birthMonth'
+          ? 'Choose a birth month to continue.'
+          : null;
+  return { ready: missing.length === 0, missing, hint };
+}
+
+/** Whether the family can take another child (Epic 39's "+ Add another child"). */
+export function canAddChild(family: Pick<FamilyState, 'children'>): boolean {
+  return family.children.length < MAX_CHILDREN;
+}
+
+/** A name as it's compared for duplicates: case, outer spaces and repeated inner spaces ignored. */
+function nameKey(name: string): string {
+  return name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+/** Error when another child (other than `exceptId`) already has this name, ignoring case and
+ *  spacing; null when the name is free. Two children with one name would be confusing on
+ *  "Who's playing?" (Epic 39). */
+export function duplicateNameError(children: ChildProfile[], name: string, exceptId?: string): string | null {
+  const wanted = nameKey(name);
+  const clash = children.find((child) => child.id !== exceptId && nameKey(child.name) === wanted);
+  return clash ? `There's already a child called ${clash.name}. Try a nickname!` : null;
+}
+
 export function addChild(
   family: FamilyState,
   input: ChildInput,
@@ -152,7 +210,7 @@ export function addChild(
   if (family.children.length >= MAX_CHILDREN) {
     return { family: null, error: `A family can have up to ${MAX_CHILDREN} children.` };
   }
-  const error = validateChildInput(input, meta.currentYear);
+  const error = validateChildInput(input, meta.currentYear) ?? duplicateNameError(family.children, input.name);
   if (error) {
     return { family: null, error };
   }
@@ -180,7 +238,11 @@ export function updateChild(family: FamilyState, id: string, input: ChildInput, 
   if (!family.children.some((child) => child.id === id)) {
     return { family: null, error: 'That child could not be found.' };
   }
-  const error = validateChildInput(input, currentYear);
+  // Only a name change is checked for clashes, so a family that already has two children with one
+  // name (saved before Epic 39) can still edit them.
+  const current = family.children.find((child) => child.id === id);
+  const renamed = !current || nameKey(current.name) !== nameKey(input.name);
+  const error = validateChildInput(input, currentYear) ?? (renamed ? duplicateNameError(family.children, input.name, id) : null);
   if (error) {
     return { family: null, error };
   }

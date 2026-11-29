@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–32, 37 and 38, 2026-11-27.
+Last full sweep: Epics 1–32 and 37–39, 2026-11-29.
 
 ---
 
@@ -38,6 +38,7 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
 
 - [ ] **iPhone pass:** repeat the core flows (setup, both games, word lists, Parent View) on iOS. Include Epic 38: no Exit on Home, one Back on every screen.
 - [ ] **Android hardware back key, screen by screen:** goes where on-screen Back goes; on Home (and setup, and "Who's playing?" at launch) asks "Leave Mama Bear's Spelling Bee?"; steps back inside the PIN steps; cancels an open "clear words?" (Parent View) or "delete list?" (list editor) confirm; closes the Sticker Album. *(Epic 38)*
+- [ ] **New child setup on a phone (Android and iPhone):** start from a fresh install (or clear Expo Go's app data). Check the form's grey "not ready" button and hint with the phone keyboard open, the button turning green, "Your family" with 2+ children, "+ Add another child" and Cancel, "Done" → "Who's playing?", and the Android back key on "Add another child" returning to "Your family". *(Epic 39)*
 - [ ] **Full regression pass on SDK 58:** both games in every mode, audio/speech, setup, word lists and Parent View. Only the Epic 38 navigation was tried after the 54 → 58 upgrade (React Native 0.81 → 0.88). *(SDK 58 upgrade)*
 - [ ] **Honey Pot Flick details:** the small 36–45px tiles in Crazy!/Impossible!!, safe-area padding on a notch phone, and the wrong-letter, miss, steal and villain paths replayed by hand. Also watch whether flicks landing just above or below the pot are judged wrongly (Android measurement offset; see section 4). *(Epics 28, 37)*
 - [ ] **Bee Line details:** Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, and villain and score-popup visuals. Can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epics 29, 37)*
@@ -85,11 +86,15 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **No end-to-end check of the Clear/Tricky actions when the viewed child is also the loaded child.** It goes through existing store methods. *(Epic 32)*
 - [ ] **List editor "List not found" state has no padding** (title jammed into the top-left corner). Pre-existing; seen in Epic 38's screenshots. *(Epic 38)*
 - [ ] **`npm audit` reports 5 vulnerabilities (1 critical) after the SDK 58 upgrade.** Not reviewed; most are likely in dev tooling. *(SDK 58 upgrade)*
+- [ ] **Blank screen if the saved family can't be read.** `loadFamily` in `family-store.ts` has no error handling, so if AsyncStorage or `JSON.parse` throws, `isHydrated` never becomes true. Launch already waited on it; since Epic 39 the parent gate and setup do too. Recovery means deciding what to do with unreadable data (keep a copy, start empty and warn the parent), so it wasn't changed here. *(Epic 39 review)*
+- [ ] **"Your family" step is skipped if the app closes mid-setup.** After the first child is saved, a restart goes Home (normal launch routing). The parent can still add siblings via Parent View → Manage children → "+ Add another child". A "setup finished" flag set by "Done" would fix it if parents miss it. *(Epic 39 review)*
+- [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm`, `HomeScreen` and others); new code uses `theme.colors.text`. Sweep them in one pass. *(Epic 39 review, pre-existing)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
 
 ## 5. Open product/UX decisions
 
 - [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions (Epic 40) make the difference obvious. *(Epic 37)*
+- [ ] **Child setup wording (Epic 39 judgment calls):** the form's button says "Add child" and "Done, let's play!" is on the "Your family" step; duplicate child names are now blocked ("Try a nickname!"); "Done" with 2+ children goes to "Who's playing?". Confirm or override. *(Epic 39)*
 - [ ] **Navigation wording and placement (Epic 38 judgment calls):** every Back now reads "← Back" (was "← Parent View"/"← Children" in places); Home's Android Exit is visible to children (small, with a confirm); the 📚 Word Lists shortcut stays on game screens; in PIN steps the hardware back key steps back one step while on-screen Back leaves for Home. Confirm or override. *(Epic 38)*
 - [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
 - [ ] **A dedicated `Heckling` animation state**, or is `Challenging` enough for Bee Line villains? Decide once real art exists. *(Epic 24)*
@@ -124,6 +129,8 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Grace-day policy is a placeholder~~: replaced by age-based grace, scheduled as Epic 33.
 - ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
 - ~~Final Test history UI~~: added to Parent View reports, Epic 32.
+- ~~Child form looks ready (green) while empty; setup assumes one child~~: grey "not ready" button with a hint, and a "Your family" step. Epic 39.
+- ~~Parent gate could offer to create a new PIN on a cold open (before the saved family loaded)~~: gate and setup now wait for the family. Epic 39.
 - ~~Exit button crashes on the phone~~: Exit removed from game screens; Android-only Exit with a confirm on Home. Epic 38 (phone-confirmed 2026-11-26).
 - ~~`expo` and `expo-constants` a patch behind SDK 54~~: superseded by the SDK 58 upgrade, 2026-11-26.
 - ~~`docs-private/LICENSE` was the Unlicense~~: replaced with the same proprietary notice as the main repo, 2026-11-25.
