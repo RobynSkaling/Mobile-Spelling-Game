@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–32 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–33 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–32 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–33 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Rewards content:** age-based grace days (Epic 33), a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
+- **Rewards content:** a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 - **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
 
@@ -116,11 +116,10 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–32, 37–40 | — | Done. See work-log.md |
-| 1 | **33 — Age-based grace days** | 30 (done) | Next |
-| 2 | 34 — 50-sticker core catalog & collections | — | Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 3 | 35 — Holiday sticker collections | 34 | |
-| 4 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–33, 37–40 | — | Done. See work-log.md |
+| 1 | **34 — 50-sticker core catalog & collections** | — | Next. Content-heavy (50 names and captions); independent of 33, can run in parallel |
+| 2 | 35 — Holiday sticker collections | 34 | |
+| 3 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 | — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
@@ -130,54 +129,6 @@ These shape several epics, so they are stated once here rather than buried:
 The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37–40 are all done (Bee Line touch, Exit crash and navigation, child setup, word lists and Instructions polish). They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 33 — Age-Based Grace Days (Editable Config)
-
-#### Objective
-
-Make missed-day forgiveness depend on the child's age: **5 and under get 2 weeks (14 days), 6 and over get 1 week (7 days)**. The rule lives in one small config file, so changing it later is a one-line edit.
-
-#### User Story
-
-As a parent of a 5-year-old, I want my child's streak to survive a week away (holidays, illness), so they come back to a "sleeping bee", not a broken streak.
-
-#### Acceptance Criteria
-
-- **One config file** (proposed: `src/data/rewards/streak-tuning.ts`) holds the rule as data. For example:
-
-  ```ts
-  export const GRACE_DAYS_BY_AGE = [
-    { maxAge: 5, graceDays: 14 },        // 5 and under: 2 weeks
-    { maxAge: Infinity, graceDays: 7 },  // 6 and over: 1 week
-  ];
-  export const DEFAULT_GRACE_DAYS = 14;  // used when a child's age is unknown
-  ```
-
-  Changing a number, or adding a new age band, needs **no other code changes**, and the file comment explains how to edit it.
-- **Rule:** a child can miss up to their grace-day count **in a row** and keep their streak. Missing one more day than that lapses it. Each time the child plays, the allowance **resets** (this replaces Epic 25's one-grace-day-per-streak placeholder).
-  - Age 5: last played Monday, misses 14 days, plays on day 15 → streak continues. Misses 15 days → fresh streak ("Let's start a fresh streak together!").
-  - Age 7: same, with 7.
-- **Birthdays mid-gap:** the allowance is based on the child's age **on the day they last played**. Turning 6 during a break never shortens the break they're already on.
-- **Unknown age** (e.g. a migrated profile with no birth month/year yet) uses `DEFAULT_GRACE_DAYS`. The parent is prompted to add the age in the parent area.
-- The Home badge and album show "resting" for the whole grace window, and it lapses only after it (Epic 26's display logic stays consistent with the recording logic).
-- Unit tests read the expected numbers **from the config**, so editing the config doesn't break tests that don't depend on the specific numbers; a separate test pins today's 14/7 values deliberately.
-
-#### Tasks
-
-- Add `streak-tuning.ts` and a pure `graceDaysForAge(age)` lookup.
-- Update `applyCompletedSession` and `getStreakStatus` to use "maximum gap" grace (computed from age at `lastPlayedDay`) instead of the spent-down `graceRemaining` pool. Store the computed allowance (or the age) with the streak so status can be worked out without the profile. Bump `schemaVersion` and migrate.
-- Update the Epic 25/26 tests to the new rule, plus the age-band, birthday, and unknown-age cases.
-
-#### Open Questions
-
-- Should the "resting" copy change for a long nap (e.g. after 7+ days: "Bee's been napping a while — come wake it up!")? A UX call; optional.
-- Should the parent be able to override grace per child in settings? **Recommendation:** not now. The config file is the single source.
-
-#### Depends On
-
-Epic 30 (birth month/year on the child profile). The config file and the new rule can land first using `DEFAULT_GRACE_DAYS` for everyone.
 
 ---
 

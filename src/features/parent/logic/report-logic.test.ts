@@ -17,6 +17,8 @@ import {
   trickyWords,
 } from './report-logic';
 import type { SessionRecord } from '@/stores/progress-store';
+import { graceDaysForAge } from '@/stores/daily-rewards-logic';
+import { DEFAULT_GRACE_DAYS } from '@/data/rewards/streak-tuning';
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 10, 12); // Wed 10 Jun 2026 12:00 UTC
@@ -115,11 +117,11 @@ describe('gameLabel / final-test sessions', () => {
 
 describe('streakSummary', () => {
   const today = '2026-06-10';
-  const streak = (over: Partial<{ current: number; longest: number; lastPlayedDay: string | null; graceRemaining: number }>) => ({
+  const streak = (over: Partial<{ current: number; longest: number; lastPlayedDay: string | null; graceDays: number }>) => ({
     current: 4,
     longest: 9,
     lastPlayedDay: '2026-06-10',
-    graceRemaining: 1,
+    graceDays: 3,
     ...over,
   });
 
@@ -208,14 +210,28 @@ describe('parseChildReportData / hasNoPlay', () => {
       sessions: JSON.stringify([{ id: 's', startedAt: 1, wordsCompleted: 1, correctFlicks: 1, missedFlicks: 0 }]),
       wordStats: JSON.stringify({ cat: { word: 'cat', timesCompleted: 1, timesMissed: 0, lastPlayedAt: 1 } }),
       rewards: JSON.stringify({
-        streak: { current: 1, longest: 1, lastPlayedDay: 'd', graceRemaining: 1 },
+        streak: { current: 1, longest: 1, lastPlayedDay: '2026-11-30', graceDays: 7 },
         album: { earned: {} },
-        schemaVersion: 1,
+        schemaVersion: 2,
       }),
     });
     assert.equal(data.sessions.length, 1);
     assert.equal(hasNoPlay(data), false);
     assert.equal(data.rewards?.streak.current, 1);
+  });
+  it('reads a pre-Epic-33 streak through the migration, using the child\'s age when last played', () => {
+    const rewards = JSON.stringify({
+      streak: { current: 5, longest: 5, lastPlayedDay: '2026-06-01', graceRemaining: 0 },
+      album: { earned: {} },
+      schemaVersion: 1,
+    });
+    const young = parseChildReportData({ rewards }, { birthMonth: 1, birthYear: 2022 });
+    const older = parseChildReportData({ rewards }, { birthMonth: 1, birthYear: 2016 });
+    const unknown = parseChildReportData({ rewards });
+    assert.equal(young.rewards?.streak.graceDays, graceDaysForAge(4));
+    assert.equal(older.rewards?.streak.graceDays, graceDaysForAge(10));
+    assert.equal(unknown.rewards?.streak.graceDays, DEFAULT_GRACE_DAYS);
+    assert.equal(young.rewards?.streak.current, 5);
   });
 });
 

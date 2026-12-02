@@ -180,6 +180,20 @@ function ParentReport() {
           <ChildSwitcher childProfiles={children} selectedId={viewedId} onSelect={selectChild} />
         ) : null}
 
+        {viewedChild && (viewedChild.birthMonth === null || viewedChild.birthYear === null) ? (
+          // Epic 33: a child with no age gets the default streak rest days; ask the parent to add it.
+          <Pressable
+            testID="add-age-prompt"
+            accessibilityRole="button"
+            style={styles.agePrompt}
+            onPress={() => router.replace('/children')}
+          >
+            <Text style={styles.agePromptText}>
+              🎂 Add {viewedChild.name}'s birth month and year so their streak rest days match their age. Tap to add it.
+            </Text>
+          </Pressable>
+        ) : null}
+
         <Text testID="report-title" style={styles.subtitle}>
           {viewedChild ? `How ${viewedChild.name} is doing` : 'No children yet'}
         </Text>
@@ -434,6 +448,21 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#111111',
     backgroundColor: theme.colors.gold,
+  },
+  agePrompt: {
+    minHeight: 44,
+    justifyContent: 'center',
+    marginBottom: theme.spacing.md,
+    padding: theme.spacing.sm,
+    borderRadius: 16,
+    borderWidth: 3,
+    borderColor: theme.colors.text,
+    backgroundColor: theme.colors.surface,
+  },
+  agePromptText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.text,
   },
   manageChildrenText: {
     fontWeight: '800',

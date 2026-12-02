@@ -2,24 +2,31 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   applyCompletedSession,
+  DAILY_REWARDS_SCHEMA_VERSION,
   DailyRewardsState,
   dailyRewardsKey,
   DailyStreakState,
-  DEFAULT_GRACE_DAYS,
   EarnedSticker,
+  graceDaysOnDay,
   localDayKey,
+  migrateDailyRewards,
   StickerAlbumState,
 } from './daily-rewards-logic';
+import { useFamilyStore } from './family-store';
+import { DEFAULT_GRACE_DAYS } from '@/data/rewards/streak-tuning';
 import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
-
-const SCHEMA_VERSION = 1;
 
 function createInitialState(): DailyRewardsState {
   return {
-    streak: { current: 0, longest: 0, lastPlayedDay: null, graceRemaining: DEFAULT_GRACE_DAYS },
+    streak: { current: 0, longest: 0, lastPlayedDay: null, graceDays: DEFAULT_GRACE_DAYS },
     album: { earned: {} },
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: DAILY_REWARDS_SCHEMA_VERSION,
   };
+}
+
+/** The birth month/year of a child, for working out their age. Null if the child isn't in the family. */
+function childProfile(childId: string | null) {
+  return useFamilyStore.getState().children.find((child) => child.id === childId) ?? null;
 }
 
 function persist(childId: string | null, rewards: DailyRewardsState) {
@@ -85,7 +92,21 @@ export const useDailyRewardsStore = create<DailyRewardsStore>((set, get) => ({
     if (get().loadedChildId !== childId) {
       return; // switched again while loading; the newer load owns the state
     }
-    const rewards: DailyRewardsState = stored ? JSON.parse(stored) : createInitialState();
+    // Older saves are brought up to the current shape and written back straight away, so the grace
+    // allowance is fixed once (a birthday added later can't shorten a break already under way).
+    // A corrupt save falls back to a fresh start rather than leaving the child stuck loading.
+    let rewards: DailyRewardsState = createInitialState();
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored) as DailyRewardsState;
+        rewards = migrateDailyRewards(parsed, childProfile(childId));
+        if (parsed?.schemaVersion !== rewards.schemaVersion || parsed?.streak?.graceDays !== rewards.streak.graceDays) {
+          persist(childId, rewards);
+        }
+      } catch {
+        rewards = createInitialState();
+      }
+    }
 
     set({
       streak: rewards.streak,
@@ -107,7 +128,9 @@ export const useDailyRewardsStore = create<DailyRewardsStore>((set, get) => ({
       return;
     }
 
-    const outcome = applyCompletedSession(streak, today, { graceDays: DEFAULT_GRACE_DAYS });
+    const outcome = applyCompletedSession(streak, today, {
+      graceDays: graceDaysOnDay(childProfile(get().loadedChildId), today),
+    });
     if (!outcome.qualifiesToday) {
       // Clock moved backward relative to lastPlayedDay — clamped no-op, nothing to persist.
       return;

@@ -5,6 +5,9 @@
  * villain-pool.ts / session-store.ts.
  */
 
+import { DEFAULT_GRACE_DAYS, GRACE_DAYS_BY_AGE, GraceBand } from '@/data/rewards/streak-tuning';
+import { getAge } from './family-logic';
+
 export type DayKey = string; // local calendar day, 'YYYY-MM-DD'
 
 export type StickerId = string;
@@ -23,12 +26,11 @@ export type DailyStreakState = {
   longest: number;
   /** The last local day a qualifying (completed) session was recorded. Null before first play. */
   lastPlayedDay: DayKey | null;
-  /** Grace/freeze days banked before the streak actually lapses (UX Step 22's "resting bee").
-   *  Only ever set to full on a fresh streak (first-ever play, or a post-lapse restart) and spent
-   *  down as missed days are covered — it does not silently refill mid-streak (see
-   *  applyCompletedSession below), so it stays a genuinely finite buffer rather than an
-   *  exploitable "always full" loophole. Exact length is open tuning (architecture 27.9/27.10). */
-  graceRemaining: number;
+  /** The most missed days in a row the streak survives (the "resting bee" window, UX Step 22).
+   *  Worked out from the child's age on `lastPlayedDay` and re-stamped on every play, so it resets
+   *  each time the child plays and a birthday mid-break never shortens the break. Stored with the
+   *  streak so status can be read without the child profile. Numbers live in streak-tuning.ts. */
+  graceDays: number;
 };
 
 export type StickerAlbumState = {
@@ -43,9 +45,56 @@ export type DailyRewardsState = {
   schemaVersion: number;
 };
 
-/** Placeholder grace-day allowance — the real number is product/UX tuning (architecture 27.9/27.10),
- *  not decided by this epic. */
-export const DEFAULT_GRACE_DAYS = 1;
+/** v1 kept a spent-down `graceRemaining` pool; v2 stores the per-play `graceDays` allowance (Epic 33). */
+export const DAILY_REWARDS_SCHEMA_VERSION = 2;
+
+/** Grace days for a child of this age. Unknown age (null) gets DEFAULT_GRACE_DAYS. */
+export function graceDaysForAge(
+  age: number | null,
+  bands: GraceBand[] = GRACE_DAYS_BY_AGE,
+  fallback: number = DEFAULT_GRACE_DAYS,
+): number {
+  if (age === null) {
+    return fallback;
+  }
+  return bands.find((band) => age <= band.maxAge)?.graceDays ?? fallback;
+}
+
+/** Grace days for a child on a given day, using their age on that day. Pass the day they PLAYED, not
+ *  today, so a birthday during a break can't shorten it. Unknown birthday or no day gives the default. */
+export function graceDaysOnDay(
+  child: { birthMonth: number | null; birthYear: number | null } | null,
+  day: DayKey | null,
+): number {
+  if (!child || !day) {
+    return graceDaysForAge(null);
+  }
+  const age = getAge(child.birthMonth, child.birthYear, { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) });
+  return graceDaysForAge(age);
+}
+
+/** Brings stored daily-rewards data up to the current shape. Never drops the streak or the album:
+ *  a v1 `graceRemaining` pool is replaced by the age-based allowance for the day last played. */
+export function migrateDailyRewards(
+  stored: DailyRewardsState,
+  child: { birthMonth: number | null; birthYear: number | null } | null,
+): DailyRewardsState {
+  const { streak } = stored;
+  if (!streak || typeof streak !== 'object') {
+    throw new Error('Saved daily rewards have no streak');
+  }
+  const hasGraceDays = typeof streak.graceDays === 'number' && Number.isFinite(streak.graceDays);
+  return {
+    streak: {
+      current: streak.current,
+      longest: streak.longest,
+      lastPlayedDay: streak.lastPlayedDay,
+      graceDays: hasGraceDays ? streak.graceDays : graceDaysOnDay(child, streak.lastPlayedDay),
+    },
+    album: stored.album,
+    schemaVersion: DAILY_REWARDS_SCHEMA_VERSION,
+  };
+}
 
 /** Device-local calendar day. Local (not UTC) is correct: a child playing at 9pm local should count
  *  as "today," which UTC bucketing would sometimes roll into tomorrow (architecture 27.5).
@@ -95,11 +144,14 @@ export function applyCompletedSession(
   today: DayKey,
   tuning: { graceDays: number },
 ): StreakOutcome {
+  // `tuning.graceDays` is the allowance for today's play (the child's age today). It is stamped on
+  // every recorded play so it resets each time; the gap check below uses the allowance stamped on
+  // the PREVIOUS play (`streak.graceDays`), i.e. the age on the day they last played.
   const freshStreak = (): DailyStreakState => ({
     current: 1,
     longest: Math.max(streak.longest, 1),
     lastPlayedDay: today,
-    graceRemaining: tuning.graceDays,
+    graceDays: tuning.graceDays,
   });
 
   if (streak.lastPlayedDay === null) {
@@ -121,23 +173,22 @@ export function applyCompletedSession(
         current,
         longest: Math.max(streak.longest, current),
         lastPlayedDay: today,
-        graceRemaining: streak.graceRemaining,
+        graceDays: tuning.graceDays,
       },
       qualifiesToday: true,
     };
   }
 
-  // gap > 1: one or more calendar days were missed since the last play. Each missed day costs one
-  // banked grace day (the "resting bee" state) — grace is not replenished mid-streak, only on a
-  // fresh streak (above/below), so it stays a finite buffer rather than an unlimited freeze.
+  // gap > 1: one or more calendar days were missed since the last play. Up to `streak.graceDays`
+  // missed days in a row are forgiven (the "resting bee" state); playing again resets the allowance.
   const missedDays = gap - 1;
-  if (missedDays <= streak.graceRemaining) {
+  if (missedDays <= streak.graceDays) {
     return {
       streak: {
         current: streak.current,
         longest: streak.longest,
         lastPlayedDay: today,
-        graceRemaining: streak.graceRemaining - missedDays,
+        graceDays: tuning.graceDays,
       },
       qualifiesToday: true,
     };
@@ -152,9 +203,9 @@ export function applyCompletedSession(
  * How the streak should *read* today, before any play has been recorded for today (UX Steps 20-22):
  * - `new`     — never played; nothing to show yet but an invitation.
  * - `active`  — played today or yesterday; the streak is alive.
- * - `resting` — one or more days missed, but all still covered by banked grace days (the
+ * - `resting` — one or more days missed, but all still within the grace window (the
  *               "resting bee"). The next completed play keeps `current`.
- * - `lapsed`  — missed more days than grace covers. The stored `current` is stale; the next play
+ * - `lapsed`  — missed more days than the grace window covers. The stored `current` is stale; the next play
  *               restarts at 1, so the UI must show a fresh-start invitation, never a "0" or the
  *               stale number (UX Step 22).
  *
@@ -175,7 +226,7 @@ export function getStreakStatus(streak: DailyStreakState, today: DayKey): Streak
   }
 
   const missedDays = gap - 1;
-  return missedDays <= streak.graceRemaining ? 'resting' : 'lapsed';
+  return missedDays <= streak.graceDays ? 'resting' : 'lapsed';
 }
 
 /**

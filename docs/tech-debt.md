@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–32 and 37–40, 2026-11-29.
+Last full sweep: Epics 1–33 and 37–40, 2026-12-01.
 
 ---
 
@@ -47,6 +47,7 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
 - [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
 - [ ] **Tablet screenshots** of the parent and family screens. *(Epic 30)*
 - [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
+- [ ] **Age-based grace on a phone:** the "zzz" resting chip on Home and the nap banner in the Sticker Album during a long break, and the Parent View "Add … birth month and year" prompt for a child with no age. *(Epic 33)*
 - [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
 - [ ] **Audio on a real device:** music loop, rate ramp and stop behaviour. Blocked until real audio files exist. *(Epics 20, 22, 23)*
 
@@ -61,6 +62,7 @@ These values work but were never ratified by product/UX.
 - [ ] **Bee Line wrong-order policy:** defaults to `'keep-chain'` (UX recommendation). Product hasn't ratified it. Switching to `'break-chain'` is a one-line change in `DEFAULT_BEE_LINE_TUNING`. *(Epic 18)*
 - [ ] **Steal attempts at the `Taunting` tier (Hard mode):** the build follows architecture 25.11.4 (telegraph-only, always fails) rather than the epic text ("Interfering and up"). Product to confirm. One-line change in `STEAL_TUNING_BY_TIER`. *(Epic 10.5)*
 - [ ] **Album icon 📒** is a placeholder. *(Epic 27)*
+- [ ] **Grace days by age:** 14 days (5 and under) / 7 days (6 and over), and the band edge at 5/6, are the product owner's starting numbers. Edit `src/data/rewards/streak-tuning.ts`; changes apply from each child's next play. *(Epic 33)*
 
 ## 3. Missing assets (plumbing is built, waiting on art and audio)
 
@@ -89,6 +91,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Blank screen if the saved family can't be read.** `loadFamily` in `family-store.ts` has no error handling, so if AsyncStorage or `JSON.parse` throws, `isHydrated` never becomes true. Launch already waited on it; since Epic 39 the parent gate and setup do too. Recovery means deciding what to do with unreadable data (keep a copy, start empty and warn the parent), so it wasn't changed here. *(Epic 39 review)*
 - [ ] **"Your family" step is skipped if the app closes mid-setup.** After the first child is saved, a restart goes Home (normal launch routing). The parent can still add siblings via Parent View → Manage children → "+ Add another child". A "setup finished" flag set by "Done" would fix it if parents miss it. *(Epic 39 review)*
 - [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm`, `HomeScreen` and others); new code uses `theme.colors.text`. Sweep them in one pass. *(Epic 39 review, pre-existing)*
+- [ ] **Age is worked out from birth month and year only** (birthday counted as the 1st of the month), so a child's grace allowance can switch up to a month early. Fine for streaks; revisit only if age is used for anything stricter. *(Epic 33)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
 
 ## 5. Open product/UX decisions
@@ -96,6 +99,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Should Easy Bee Line get a gentle snake?** Easy is tap-only by design (Epic 14: the youngest players only have to find the letter). On the first phone test the product owner expected the snake in Easy too. Options: keep as is, add a short non-steerable trail in Easy, or make the Instructions make the difference obvious. Epic 40 added a Bee Line card that says Easy is tap-only and the snake starts at Hard; see whether that is enough on the next playtest. *(Epics 37, 40)*
 - [ ] **Child setup wording (Epic 39 judgment calls):** the form's button says "Add child" and "Done, let's play!" is on the "Your family" step; duplicate child names are now blocked ("Try a nickname!"); "Done" with 2+ children goes to "Who's playing?". Confirm or override. *(Epic 39)*
 - [ ] **Navigation wording and placement (Epic 38 judgment calls):** every Back now reads "← Back" (was "← Parent View"/"← Children" in places); Home's Android Exit is visible to children (small, with a confirm); the 📚 Word Lists shortcut stays on game screens; in PIN steps the hardware back key steps back one step while on-screen Back leaves for Home. Confirm or override. *(Epic 38)*
+- [ ] **Long-nap copy:** should the "resting" message change for a long break (e.g. 7+ days: "Bee's been napping a while — come wake it up!")? Optional UX call left open by Epic 33. *(Epic 33)*
 - [ ] **Assist toggle** that highlights the next correct letter after repeated wrong-letter mistakes in Bee Line: build it at all? Default on, opt-in, or parent-controlled? *(Epic 21)*
 - [ ] **A dedicated `Heckling` animation state**, or is `Challenging` enough for Bee Line villains? Decide once real art exists. *(Epic 24)*
 - [ ] **Do villains ever get an active mechanic in Bee Line?** Deferred until the mistake/timer tone is playtested with kids. *(Epic 24)*
@@ -126,7 +130,7 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Bee Line has no Mama Bear/villain integration~~: built in Epic 24.
 - ~~Bee Line field density/reachability on small screens~~: reworked in Epic 29 (real-device check still owed, see section 1).
 - ~~Per-child vs. per-device streaks and stickers~~: per-child since Epics 30–31.
-- ~~Grace-day policy is a placeholder~~: replaced by age-based grace, scheduled as Epic 33.
+- ~~Grace-day policy is a placeholder~~: replaced by age-based grace (longest gap, resets each play), built in Epic 33.
 - ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
 - ~~Final Test history UI~~: added to Parent View reports, Epic 32.
 - ~~Own word lists buried under the built-in ones; no Bee Line how-to on Instructions~~: Epic 40.

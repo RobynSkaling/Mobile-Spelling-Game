@@ -2090,3 +2090,81 @@ Nothing. If Epic 37 changes how Bee Line is controlled, update the card's wordin
 **Verification:** `npm test` 277 → 278 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. A headless Chrome script at 375×667 and 320×568 passed 36/36 checks. It checked the order (Your lists, then the create box, then Built-in, with and without a custom list), that the create box is on the first screen, and that select, edit and delete still work. On Instructions it checked the Bee Line card sits between Honey Pot Flick and Game Modes and mentions each mechanic, with no page errors. Epic 38's Back script (88/88) and Epic 39's setup script (56/56) still pass. I looked at screenshots of Word Lists (empty and with a custom list) and the Instructions card at both sizes. `/code-review`: fixed the card wording and the overlong-name hint. The rest were Epic 39 items already in tech debt. No phone check needed: no gestures, navigation or platform APIs changed. Checks ran from a copy outside OneDrive.
 
 Not met or left out: nothing. Not done: none.
+
+---
+
+### Epic 33 — Age-Based Grace Days (Editable Config)
+
+#### Objective
+
+Make missed-day forgiveness depend on the child's age: **5 and under get 2 weeks (14 days), 6 and over get 1 week (7 days)**. The rule lives in one small config file, so changing it later is a one-line edit.
+
+#### User Story
+
+As a parent of a 5-year-old, I want my child's streak to survive a week away (holidays, illness), so they come back to a "sleeping bee", not a broken streak.
+
+#### Acceptance Criteria
+
+- **One config file** (proposed: `src/data/rewards/streak-tuning.ts`) holds the rule as data. For example:
+
+  ```ts
+  export const GRACE_DAYS_BY_AGE = [
+    { maxAge: 5, graceDays: 14 },        // 5 and under: 2 weeks
+    { maxAge: Infinity, graceDays: 7 },  // 6 and over: 1 week
+  ];
+  export const DEFAULT_GRACE_DAYS = 14;  // used when a child's age is unknown
+  ```
+
+  Changing a number, or adding a new age band, needs **no other code changes**, and the file comment explains how to edit it.
+- **Rule:** a child can miss up to their grace-day count **in a row** and keep their streak. Missing one more day than that lapses it. Each time the child plays, the allowance **resets** (this replaces Epic 25's one-grace-day-per-streak placeholder).
+  - Age 5: last played Monday, misses 14 days, plays on day 15 → streak continues. Misses 15 days → fresh streak ("Let's start a fresh streak together!").
+  - Age 7: same, with 7.
+- **Birthdays mid-gap:** the allowance is based on the child's age **on the day they last played**. Turning 6 during a break never shortens the break they're already on.
+- **Unknown age** (e.g. a migrated profile with no birth month/year yet) uses `DEFAULT_GRACE_DAYS`. The parent is prompted to add the age in the parent area.
+- The Home badge and album show "resting" for the whole grace window, and it lapses only after it (Epic 26's display logic stays consistent with the recording logic).
+- Unit tests read the expected numbers **from the config**, so editing the config doesn't break tests that don't depend on the specific numbers; a separate test pins today's 14/7 values deliberately.
+
+#### Tasks
+
+- Add `streak-tuning.ts` and a pure `graceDaysForAge(age)` lookup.
+- Update `applyCompletedSession` and `getStreakStatus` to use "maximum gap" grace (computed from age at `lastPlayedDay`) instead of the spent-down `graceRemaining` pool. Store the computed allowance (or the age) with the streak so status can be worked out without the profile. Bump `schemaVersion` and migrate.
+- Update the Epic 25/26 tests to the new rule, plus the age-band, birthday, and unknown-age cases.
+
+#### Open Questions
+
+- Should the "resting" copy change for a long nap (e.g. after 7+ days: "Bee's been napping a while — come wake it up!")? A UX call; optional.
+- Should the parent be able to override grace per child in settings? **Recommendation:** not now. The config file is the single source.
+
+#### Depends On
+
+Epic 30 (birth month/year on the child profile). The config file and the new rule can land first using `DEFAULT_GRACE_DAYS` for everyone.
+
+#### Revised: Implemented
+
+Built by the senior-software-engineer agent, then reviewed and finished in the main session.
+
+**What landed:**
+- **`src/data/rewards/streak-tuning.ts`** (new): `GRACE_DAYS_BY_AGE` (5 and under → 14, `Infinity` → 7) and `DEFAULT_GRACE_DAYS = 14`, with a comment on how to edit them and when changes apply. The values are marked as placeholders.
+- **`daily-rewards-logic.ts`:**
+  - The spent-down `graceRemaining` pool is replaced by `graceDays`: the allowance stamped on the streak each time the child plays, from their age that day.
+  - `applyCompletedSession` keeps the streak while the missed days are no more than `graceDays`, then re-stamps it, so the allowance resets on every play. `getStreakStatus` uses the same number, so Home and the album show "resting" for exactly the window the recording logic allows.
+  - New pure `graceDaysForAge`, `graceDaysOnDay` (uses `getAge`) and `migrateDailyRewards`. `DAILY_REWARDS_SCHEMA_VERSION` goes to 2.
+- **`daily-rewards-store.ts`:**
+  - A v1 save is migrated on load and written back straight away, so its allowance is fixed once.
+  - A corrupt save falls back to a fresh start instead of leaving the child's rewards stuck loading.
+  - Plays pass the child's age-based allowance.
+- **Parent View:**
+  - `report-logic.ts` and `child-report-storage.ts` run the same migration when reading storage directly.
+  - A new tappable prompt, "🎂 Add {name}'s birth month and year so their streak rest days match their age", appears for a child with no age and opens Manage children.
+- **Migration:** v1 → v2 keeps `current`, `longest`, `lastPlayedDay` and the album. It replaces the pool with the allowance for the child's age on `lastPlayedDay`, so a v1 save that had used up its old pool is no longer penalised. It's idempotent.
+
+**Judgment calls:**
+- Unknown age (no birth month/year) uses `DEFAULT_GRACE_DAYS` (14), the generous end.
+- The allowance (not the age) is stored with the streak, so status needs no profile. A birthday mid-break never shortens it, and a config change or a newly added birthday applies from the child's next play.
+- No per-child override (the epic's Recommendation).
+- The long-nap "resting" copy is unchanged (optional UX call).
+- The storage key stays `dailyRewards.v1…`; the version lives in the saved data.
+
+**Verification:** `npm test` 278 → 299 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. The agent's headless Chrome script passed 44/44 at 375×667 and 320×568. It seeds a 5-year-old and an 8-year-old and checks the 14/15/16-day and 7/8/9-day boundaries, v1 saves, the Home chip, the album banner and the Parent View streak headline, with no "0" streak and no page errors. Regression scripts still pass: Back navigation 88/88, setup 56/56, Word Lists/Instructions 36/36. I looked at screenshots of the resting chip, the lapsed state, the album nap banner, the Parent View streak card and the new age prompt. `/code-review`: fixed 1 important issue (a migrated save was only held in memory, so a birthday added mid-break could shorten it), 1 pre-existing one (corrupt saves threw on load) and 2 nits (a comment on when tuning changes apply, and an old test fixture). Checks ran from a copy outside OneDrive.
+
+Not met or left out: nothing. Not done: phone check of the resting chip and album banner; the optional long-nap copy.

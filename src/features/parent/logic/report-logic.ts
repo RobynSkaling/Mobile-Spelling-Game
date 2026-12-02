@@ -2,7 +2,14 @@
  * Pure helpers behind the per-child Parent View reports (Epic 32). Everything takes raw stored
  * values plus an injectable "now", so it is unit-tested without stores or storage.
  */
-import { dayGap, DailyRewardsState, DailyStreakState, getStreakStatus, toDayKey } from '@/stores/daily-rewards-logic';
+import {
+  dayGap,
+  DailyRewardsState,
+  DailyStreakState,
+  getStreakStatus,
+  migrateDailyRewards,
+  toDayKey,
+} from '@/stores/daily-rewards-logic';
 import type { FinalTestResult } from '@/stores/final-test-results-logic';
 import type { SessionRecord, WordStat } from '@/stores/progress-store';
 import type { GameId } from '@/features/play/logic/games';
@@ -39,16 +46,21 @@ const isRewards = (value: unknown) =>
   isObject((value as DailyRewardsState).album.earned);
 
 /** Turns the raw stored strings into report data; missing or corrupt values become empty. */
-export function parseChildReportData(raw: {
-  sessions?: string | null;
-  wordStats?: string | null;
-  rewards?: string | null;
-  finalTests?: string | null;
-}): ChildReportData {
+export function parseChildReportData(
+  raw: {
+    sessions?: string | null;
+    wordStats?: string | null;
+    rewards?: string | null;
+    finalTests?: string | null;
+  },
+  child: { birthMonth: number | null; birthYear: number | null } | null = null,
+): ChildReportData {
+  const rewards = parseJson<DailyRewardsState | null>(raw.rewards, isRewards, null);
   return {
     sessions: parseJson<SessionRecord[]>(raw.sessions, isArray, []),
     wordStats: parseJson<Record<string, WordStat>>(raw.wordStats, isObject, {}),
-    rewards: parseJson<DailyRewardsState | null>(raw.rewards, isRewards, null),
+    // Saves from before Epic 33 are read through the same migration the live store uses.
+    rewards: rewards ? migrateDailyRewards(rewards, child) : null,
     finalTests: parseJson<FinalTestResult[]>(raw.finalTests, isArray, []),
   };
 }

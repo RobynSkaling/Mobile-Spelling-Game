@@ -12,6 +12,7 @@ import {
   SELECTED_LIST_BASE_KEY,
 } from '@/stores/child-data-logic';
 import { dailyRewardsKey } from '@/stores/daily-rewards-logic';
+import { useFamilyStore } from '@/stores/family-store';
 import { useProgressStore, WordStat } from '@/stores/progress-store';
 import { useWordListStore } from '@/stores/word-list-store';
 import { ChildReportData, parseChildReportData } from '../logic/report-logic';
@@ -23,7 +24,8 @@ export async function loadChildReport(childId: string): Promise<ChildReportData>
     AsyncStorage.getItem(dailyRewardsKey(childId)),
     AsyncStorage.getItem(childKey(FINAL_TEST_BASE_KEY, childId)),
   ]);
-  return parseChildReportData({ sessions, wordStats, rewards, finalTests });
+  const child = useFamilyStore.getState().children.find((candidate) => candidate.id === childId) ?? null;
+  return parseChildReportData({ sessions, wordStats, rewards, finalTests }, child);
 }
 
 /** Clears word stats for exactly one child. Their sessions and everyone else's data are untouched. */

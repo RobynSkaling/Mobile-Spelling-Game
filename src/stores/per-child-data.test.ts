@@ -21,6 +21,7 @@ const data = new Map<string, string>();
 import { useFamilyStore } from './family-store';
 import { useProgressStore } from './progress-store';
 import { useDailyRewardsStore } from './daily-rewards-store';
+import { DAILY_REWARDS_SCHEMA_VERSION, graceDaysForAge } from './daily-rewards-logic';
 import { useGameModeStore } from './game-mode-store';
 import { useGameSelectionStore } from './game-selection-store';
 import { useFinalTestStore } from './final-test-store';
@@ -99,6 +100,52 @@ describe('per-child stores', () => {
     await slow;
     assert.equal(useGameModeStore.getState().loadedChildId, 'b');
     assert.equal(useGameModeStore.getState().mode, 'easy');
+  });
+
+  it('grace days follow each child\'s own age, and an old save is migrated on load without losing the streak', async () => {
+    const born = (id: string, birthYear: number) => ({ ...kid(id), birthMonth: 1, birthYear });
+    useFamilyStore.setState({ children: [born('a', 2021), born('b', 2018)], activeChildId: 'a' });
+    const play = Date.UTC(2026, 11, 1, 12); // 1 Dec 2026: a is 5, b is 8
+    useDailyRewardsStore.getState().recordCompletedPlay(play);
+    assert.equal(useDailyRewardsStore.getState().streak.graceDays, graceDaysForAge(5));
+    await flush();
+
+    await loadPerChildStores('b');
+    useDailyRewardsStore.getState().recordCompletedPlay(play);
+    assert.equal(useDailyRewardsStore.getState().streak.graceDays, graceDaysForAge(8));
+    await flush();
+
+    data.set(
+      'dailyRewards.v1.profile.a',
+      JSON.stringify({
+        streak: { current: 4, longest: 6, lastPlayedDay: '2026-11-20', graceRemaining: 0 },
+        album: { earned: {} },
+        schemaVersion: 1,
+      }),
+    );
+    await loadPerChildStores('a');
+    const { streak, schemaVersion } = useDailyRewardsStore.getState();
+    assert.deepEqual(streak, { current: 4, longest: 6, lastPlayedDay: '2026-11-20', graceDays: graceDaysForAge(5) });
+    assert.equal(schemaVersion, DAILY_REWARDS_SCHEMA_VERSION);
+
+    // The migrated save is written back at once, so a birthday added later can't change this break.
+    await flush();
+    const saved = JSON.parse(data.get('dailyRewards.v1.profile.a') ?? '{}');
+    assert.equal(saved.schemaVersion, DAILY_REWARDS_SCHEMA_VERSION);
+    assert.equal(saved.streak.graceDays, graceDaysForAge(5));
+    useFamilyStore.setState({ children: [born('a', 2016), born('b', 2018)], activeChildId: 'a' });
+    await loadPerChildStores('a');
+    assert.equal(useDailyRewardsStore.getState().streak.graceDays, graceDaysForAge(5));
+  });
+
+  it('a corrupt rewards save loads as a fresh start instead of getting stuck', async () => {
+    data.set('dailyRewards.v1.profile.a', '{"album":{"earned":{}}}');
+    await loadPerChildStores('a');
+    assert.equal(useDailyRewardsStore.getState().isHydrated, true);
+    assert.equal(useDailyRewardsStore.getState().streak.current, 0);
+    data.set('dailyRewards.v1.profile.a', '{not json');
+    await loadPerChildStores('a');
+    assert.equal(useDailyRewardsStore.getState().isHydrated, true);
   });
 
   it('removing a child deletes only that child keys', async () => {
