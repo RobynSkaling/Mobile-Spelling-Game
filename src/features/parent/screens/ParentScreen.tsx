@@ -8,7 +8,7 @@ import { useFamilyStore } from '@/stores/family-store';
 import { RequireParent } from '@/features/family/components/RequireParent';
 import { useWordListStore } from '@/stores/word-list-store';
 import { localDayKey } from '@/stores/daily-rewards-logic';
-import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
+import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-catalog';
 import { ChildSwitcher } from '../components/ChildSwitcher';
 import { clearWordStatsForChild, loadChildReport, selectListForChild } from '../data/child-report-storage';
 import { useViewedChildStore } from '../data/viewed-child-store';
@@ -105,7 +105,7 @@ function ParentReport() {
       tricky,
       recent: data.sessions.slice(0, MAX_RECENT_SESSIONS_SHOWN),
       streak: streakSummary(data.rewards?.streak ?? null, localDayKey(now)),
-      stickers: formatStickerCounts(stickerCounts(data.rewards?.album ?? null, STICKER_CATALOG)),
+      stickers: formatStickerCounts(stickerCounts(data.rewards?.album ?? null, STICKER_CATALOG, STICKER_COLLECTIONS)),
       mostPlayed: mostPlayedGame(data.sessions),
       finalTests: finalTestHistory(data.finalTests),
     };

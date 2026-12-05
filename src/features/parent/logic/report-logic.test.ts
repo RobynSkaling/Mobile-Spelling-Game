@@ -19,6 +19,7 @@ import {
 import type { SessionRecord } from '@/stores/progress-store';
 import { graceDaysForAge } from '@/stores/daily-rewards-logic';
 import { DEFAULT_GRACE_DAYS } from '@/data/rewards/streak-tuning';
+import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 10, 12); // Wed 10 Jun 2026 12:00 UTC
@@ -174,6 +175,33 @@ describe('stickerCounts', () => {
       { id: 'h1', collection: 'holiday' },
     ]);
     assert.equal(formatStickerCounts(counts), 'Core 1 / 2 · Holiday 0 / 1');
+  });
+  it('uses the album collection names and order, and skips unlisted collections, when given', () => {
+    const catalog = [
+      { id: 'h1', collection: 'holiday' },
+      { id: 'a', collection: 'core' },
+      { id: 'b', collection: 'core' },
+      { id: 'x', collection: 'typo' },
+    ];
+    const collections = [
+      { id: 'core', name: 'The Buzz Gang' },
+      { id: 'holiday', name: 'Holiday Bees' },
+    ];
+    assert.equal(formatStickerCounts(stickerCounts(album, catalog, collections)), 'The Buzz Gang 1 / 2 · Holiday Bees 0 / 1');
+    assert.equal(formatStickerCounts(stickerCounts(album, catalog.slice(1, 3), collections)), 'Stickers 1 / 2');
+  });
+});
+
+describe('stickerCounts with the real catalog', () => {
+  it('counts a duplicate once and reads as one group out of the whole catalog', () => {
+    const [first, second] = STICKER_CATALOG;
+    const album = {
+      earned: {
+        [first.id]: { id: first.id, firstEarnedOn: 'x', count: 4 },
+        [second.id]: { id: second.id, firstEarnedOn: 'x', count: 1 },
+      },
+    };
+    assert.equal(formatStickerCounts(stickerCounts(album, STICKER_CATALOG)), `Stickers 2 / ${STICKER_CATALOG.length}`);
   });
 });
 

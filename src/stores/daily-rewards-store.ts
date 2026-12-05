@@ -6,7 +6,6 @@ import {
   DailyRewardsState,
   dailyRewardsKey,
   DailyStreakState,
-  EarnedSticker,
   graceDaysOnDay,
   localDayKey,
   migrateDailyRewards,
@@ -15,6 +14,7 @@ import {
 import { useFamilyStore } from './family-store';
 import { DEFAULT_GRACE_DAYS } from '@/data/rewards/streak-tuning';
 import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
+import { awardForPlay } from './sticker-earning-logic';
 
 function createInitialState(): DailyRewardsState {
   return {
@@ -34,32 +34,6 @@ function persist(childId: string | null, rewards: DailyRewardsState) {
     return;
   }
   AsyncStorage.setItem(dailyRewardsKey(childId), JSON.stringify(rewards));
-}
-
-/**
- * Awards a sticker for a qualifying completed-play day. The catalog/pacing is still a placeholder
- * (architecture 27.9/27.10), so this is deliberately the simplest thing that works: walk the common
- * stickers in catalog order and hand out the first one not yet earned; once every common sticker has
- * been earned at least once, keep incrementing the first common sticker's count (the "twin bees"
- * duplicate gag, architecture 27.3) rather than reaching into rare/milestone tiers — real earn
- * pacing across rarities is future content work, not this epic's job.
- */
-function awardSticker(album: StickerAlbumState, today: string): StickerAlbumState {
-  const commonIds = STICKER_CATALOG.filter((sticker) => sticker.rarity === 'common').map((sticker) => sticker.id);
-  const targetId = commonIds.find((id) => !album.earned[id]) ?? commonIds[0];
-
-  if (!targetId) {
-    // No common stickers configured at all — nothing to award. Guards an empty/misconfigured
-    // catalog rather than assuming the seeded placeholder set always has one.
-    return album;
-  }
-
-  const existing = album.earned[targetId];
-  const nextEntry: EarnedSticker = existing
-    ? { ...existing, count: existing.count + 1 }
-    : { id: targetId, firstEarnedOn: today, count: 1 };
-
-  return { earned: { ...album.earned, [targetId]: nextEntry } };
 }
 
 interface DailyRewardsStore {
@@ -136,7 +110,8 @@ export const useDailyRewardsStore = create<DailyRewardsStore>((set, get) => ({
       return;
     }
 
-    const nextAlbum = awardSticker(album, today);
+    // The milestone check uses the streak AFTER today's play, so day 3 earns its sticker on day 3.
+    const nextAlbum = awardForPlay(STICKER_CATALOG, album, outcome.streak, today, Math.random);
     const nextState: DailyRewardsState = { streak: outcome.streak, album: nextAlbum, schemaVersion };
 
     set({ streak: nextState.streak, album: nextState.album });

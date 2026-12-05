@@ -188,7 +188,13 @@ function titleCase(value: string): string {
  * collections yet, so everything lands in one group; Epic 34 only has to add `collection` to catalog
  * entries for this to split.
  */
-export function stickerCounts(album: DailyRewardsState['album'] | null, catalog: CatalogEntry[]): StickerCount[] {
+export function stickerCounts(
+  album: DailyRewardsState['album'] | null,
+  catalog: CatalogEntry[],
+  /** The album's collections (id + name, in album order). When given, groups use these names and
+   *  this order, and a sticker whose collection isn't listed is skipped, exactly as the album does. */
+  collections?: { id: string; name: string }[],
+): StickerCount[] {
   const earned = album?.earned ?? {};
   const groups = new Map<string, { collected: number; total: number }>();
   for (const entry of catalog) {
@@ -200,7 +206,12 @@ export function stickerCounts(album: DailyRewardsState['album'] | null, catalog:
     }
     groups.set(key, group);
   }
-  const single = groups.size <= 1;
+  const single = (collections ? collections.filter((c) => groups.has(c.id)).length : groups.size) <= 1;
+  if (collections) {
+    return collections
+      .filter((c) => groups.has(c.id))
+      .map((c) => ({ collection: c.id, label: single ? 'Stickers' : c.name, ...(groups.get(c.id) as { collected: number; total: number }) }));
+  }
   return Array.from(groups, ([collection, group]) => ({
     collection,
     label: single ? 'Stickers' : titleCase(collection),

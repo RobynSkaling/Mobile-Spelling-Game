@@ -4,9 +4,10 @@ import { theme } from '@/shared/lib/theme';
 import { useReduceMotion } from '@/shared/lib/accessibility';
 import { Character } from '@/shared/ui/Character';
 import { Hexagon } from '@/shared/ui/Hexagon';
-import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
+import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-catalog';
+import { MYSTERY_PREVIEW_COUNT } from '@/data/rewards/sticker-tuning';
 import { useDailyRewardsStore } from '@/stores/daily-rewards-store';
-import { AlbumSlot, buildAlbumSlots, countCollected } from '../logic/sticker-album';
+import { AlbumSection, AlbumSlot, buildAlbumSections, visibleSlots } from '../logic/sticker-album';
 import { getStreakBanner } from '../logic/streak-display';
 import { useStreakStatus } from '../hooks/useStreakStatus';
 
@@ -42,9 +43,9 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
   const earned = useDailyRewardsStore((state) => state.album.earned);
   const { status, current } = useStreakStatus();
   const [selected, setSelected] = useState<AlbumSlot | null>(null);
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
 
-  const slots = useMemo(() => buildAlbumSlots(STICKER_CATALOG, earned), [earned]);
-  const collected = countCollected(slots);
+  const sections = useMemo(() => buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, earned), [earned]);
   const banner = getStreakBanner(status, current);
   const resting = status === 'resting';
 
@@ -86,15 +87,19 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
             </View>
           </View>
 
-          <Text style={styles.collectedLabel}>
-            {collected} of {slots.length} stickers collected
-          </Text>
-
-          <View style={styles.grid}>
-            {slots.map((slot) => (
-              <StickerSlot key={slot.sticker.id} slot={slot} onPress={() => setSelected(slot)} />
-            ))}
-          </View>
+          {sections.map((section) => {
+            const id = section.collection.id;
+            const expanded = expandedIds.includes(id);
+            return (
+              <CollectionSection
+                key={id}
+                section={section}
+                expanded={expanded}
+                onToggle={() => setExpandedIds((ids) => (expanded ? ids.filter((x) => x !== id) : [...ids, id]))}
+                onSelect={setSelected}
+              />
+            );
+          })}
 
           <Pressable
             testID="sticker-album-play"
@@ -112,6 +117,50 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
         {selected ? <CaptionPopup slot={selected} onDismiss={() => setSelected(null)} /> : null}
       </View>
     </Modal>
+  );
+}
+
+type CollectionSectionProps = {
+  section: AlbumSection;
+  expanded: boolean;
+  onToggle: () => void;
+  onSelect: (slot: AlbumSlot) => void;
+};
+
+/** One collection: its own "N of M collected" count and grid. When most of it is still unfound the
+ *  grid shows a few mystery slots and a button to reveal the rest, so the first look isn't a grey wall. */
+function CollectionSection({ section, expanded, onToggle, onSelect }: CollectionSectionProps) {
+  const { slots, hiddenCount } = visibleSlots(section, expanded, MYSTERY_PREVIEW_COUNT);
+  const canCollapse = expanded && section.total - section.collected > MYSTERY_PREVIEW_COUNT;
+  const id = section.collection.id;
+
+  return (
+    <View testID={`sticker-section-${id}`} style={styles.section}>
+      <Text style={styles.sectionTitle} numberOfLines={1} adjustsFontSizeToFit>
+        {section.collection.name}
+      </Text>
+      <Text testID={`sticker-section-count-${id}`} style={styles.collectedLabel}>
+        {section.collected} of {section.total} collected
+      </Text>
+
+      <View style={styles.grid}>
+        {slots.map((slot) => (
+          <StickerSlot key={slot.sticker.id} slot={slot} onPress={() => onSelect(slot)} />
+        ))}
+      </View>
+
+      {hiddenCount > 0 || canCollapse ? (
+        <Pressable
+          testID={`sticker-section-toggle-${id}`}
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? 'Show fewer mystery stickers' : `Show ${hiddenCount} more mystery stickers`}
+          style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
+          onPress={onToggle}
+        >
+          <Text style={styles.moreButtonText}>{expanded ? 'Show fewer' : `+ ${hiddenCount} more to discover`}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -275,6 +324,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: theme.colors.text,
   },
+  section: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    maxWidth: 420,
+    marginBottom: theme.spacing.lg,
+  },
+  sectionTitle: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
+    fontSize: 22,
+    fontWeight: '900',
+    color: theme.colors.text,
+  },
   collectedLabel: {
     fontSize: 13,
     fontWeight: '800',
@@ -283,6 +345,20 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     marginBottom: theme.spacing.sm,
   },
+  moreButton: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: 999,
+    borderWidth: 3,
+    borderColor: theme.colors.text,
+    backgroundColor: theme.colors.surface,
+  },
+  moreButtonText: {
+    fontSize: 16,
+    fontWeight: '900',
+    color: theme.colors.text,
+  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -290,7 +366,7 @@ const styles = StyleSheet.create({
     columnGap: theme.spacing.xs,
     rowGap: theme.spacing.sm,
     maxWidth: 420,
-    marginBottom: theme.spacing.lg,
+    marginBottom: theme.spacing.sm,
   },
   slot: {
     width: SLOT_WIDTH,

@@ -1,27 +1,48 @@
 import { StickerId, StickerRarity } from '@/stores/daily-rewards-logic';
 
+export type CollectionId = string;
+
+export type StickerCollection = {
+  id: CollectionId;
+  /** Shown as the album section title. */
+  name: string;
+};
+
 export type StickerDefinition = {
   id: StickerId;
-  /** Placeholder art until real sticker illustrations exist — the album renders this glyph inside
-   *  the hex slot, the same emoji-fallback approach Character.tsx uses before real artwork lands. */
+  /** PLACEHOLDER art until real sticker illustrations exist (a follow-up). The album renders this
+   *  glyph inside the hex slot, the same emoji-fallback approach Character.tsx uses before artwork. */
   emoji: string;
   name: string;
   rarity: StickerRarity;
+  collection: CollectionId;
+  /** Short enough for a parent to read aloud in one breath. */
   caption: string;
 };
 
 /**
- * Content-as-data registry for the sticker album (architecture 27.3/27.9), mirroring
- * character-roster.ts's registry pattern. This is a PLACEHOLDER seed set only — names, rarities,
- * captions, count, and pacing are all open content/UX decisions (architecture 27.10), not a locked
- * final catalog. Epic 26's album screen renders whatever this list currently contains.
+ * Content-as-data registry for the sticker album (architecture 27.3/27.9).
+ *
+ * STICKER IDS ARE NEVER RENAMED OR REUSED. Saved albums refer to stickers by id, so changing or
+ * recycling one would lose or swap a child's earned sticker. To retire a sticker, leave it here.
+ *
+ * To add a collection (e.g. a holiday set), add a row to STICKER_COLLECTIONS and give its stickers
+ * that collection id. The album, the counts and Parent View pick it up with no code changes.
+ * Collections, and the stickers within them, appear in the order written here.
+ *
+ * Names, captions and emoji are all PLACEHOLDERS for product review; real artwork is a follow-up.
  */
+export const STICKER_COLLECTIONS: StickerCollection[] = [{ id: 'core', name: 'The Buzz Gang' }];
+
+/** The core set: 30 common, 14 rare and 6 milestone (milestones are earned by streak length, see
+ *  sticker-tuning.ts). Written in rarity order, which is the order the album shows them in. */
 export const STICKER_CATALOG: StickerDefinition[] = [
   {
     id: 'sir-buzzworth',
     emoji: '🎩',
     name: 'Sir Buzzworth',
     rarity: 'common',
+    collection: 'core',
     caption: 'A dapper bee who insists on wearing a tiny top hat, even mid-flight.',
   },
   {
@@ -29,6 +50,7 @@ export const STICKER_CATALOG: StickerDefinition[] = [
     emoji: '👑',
     name: 'Duchess Honeydrop',
     rarity: 'common',
+    collection: 'core',
     caption: "Never met a honey pot she didn't curtsy to first.",
   },
   {
@@ -36,6 +58,7 @@ export const STICKER_CATALOG: StickerDefinition[] = [
     emoji: '👮',
     name: 'Constable Stinger',
     rarity: 'common',
+    collection: 'core',
     caption: 'Patrols the hive on official Bee Police business (mostly napping).',
   },
   {
@@ -43,13 +66,223 @@ export const STICKER_CATALOG: StickerDefinition[] = [
     emoji: '🎓',
     name: 'Professor Waggledance',
     rarity: 'common',
+    collection: 'core',
     caption: 'Teaches the other bees the finer points of the waggle dance.',
+  },
+  {
+    id: 'chef-bzzz',
+    emoji: '🍳',
+    name: 'Chef Bzzz',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Cooks pancakes so tall they need a ladder.',
+  },
+  {
+    id: 'captain-wingly',
+    emoji: '⚓',
+    name: 'Captain Wingly',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Sails a teacup across the pond and calls it a mighty ship.',
+  },
+  {
+    id: 'dj-drone',
+    emoji: '🎧',
+    name: 'DJ Drone',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Plays music so groovy the whole hive wiggles.',
+  },
+  {
+    id: 'granny-clover',
+    emoji: '🧶',
+    name: 'Granny Clover',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Knits tiny scarves for every caterpillar in the meadow.',
+  },
+  {
+    id: 'buzzy-bumble',
+    emoji: '🎈',
+    name: 'Buzzy Bumble',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Floats off on a balloon and forgets how to come down.',
+  },
+  {
+    id: 'doctor-fuzzwick',
+    emoji: '🩺',
+    name: 'Doctor Fuzzwick',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Cures every hiccup with one spoonful of honey.',
+  },
+  {
+    id: 'pollen-the-painter',
+    emoji: '🎨',
+    name: 'Pollen the Painter',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Paints the flowers brighter, and sometimes her own nose too.',
+  },
+  {
+    id: 'zippy-zinnia',
+    emoji: '🛹',
+    name: 'Zippy Zinnia',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Zooms around the garden on a skateboard made from a leaf.',
+  },
+  {
+    id: 'mister-muffin',
+    emoji: '🧁',
+    name: 'Mister Muffin',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Hides crumbs in his fuzzy coat for a snack later.',
+  },
+  {
+    id: 'lady-lavender',
+    emoji: '🌷',
+    name: 'Lady Lavender',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Smells so lovely that butterflies line up to say hello.',
+  },
+  {
+    id: 'ollie-oops',
+    emoji: '🙈',
+    name: 'Ollie Oops',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Bumps into a flower, says "Oops!", and does it again.',
+  },
+  {
+    id: 'sergeant-snooze',
+    emoji: '😴',
+    name: 'Sergeant Snooze',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Naps standing up, and still salutes in his sleep.',
+  },
+  {
+    id: 'tilly-the-tinker',
+    emoji: '🔧',
+    name: 'Tilly the Tinker',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Builds gadgets from acorn caps and spare buttons.',
+  },
+  {
+    id: 'pogo-pete',
+    emoji: '🌼',
+    name: 'Pogo Pete',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Bounces on every dandelion like a tiny trampoline.',
+  },
+  {
+    id: 'rosie-ribbons',
+    emoji: '🎀',
+    name: 'Rosie Ribbons',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Ties a bow on everything, even the hive door.',
+  },
+  {
+    id: 'grumbly-gus',
+    emoji: '🥣',
+    name: 'Grumbly Gus',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Grumbles at breakfast, then hums happily after one lick of honey.',
+  },
+  {
+    id: 'wanda-wobble',
+    emoji: '🤹',
+    name: 'Wanda Wobble',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Juggles three acorns and drops them all, very proudly.',
+  },
+  {
+    id: 'sunny-sprout',
+    emoji: '🌞',
+    name: 'Sunny Sprout',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Follows the sun around the garden all day long.',
+  },
+  {
+    id: 'moonbeam-molly',
+    emoji: '🌙',
+    name: 'Moonbeam Molly',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Hums lullabies to the fireflies at bedtime.',
+  },
+  {
+    id: 'bertie-bookbee',
+    emoji: '📚',
+    name: 'Bertie Bookbee',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Reads so many books that he gets lost inside the stories.',
+  },
+  {
+    id: 'spelly-the-speller',
+    emoji: '✏️',
+    name: 'Spelly the Speller',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Spells "honey" in four tries and cheers after every one.',
+  },
+  {
+    id: 'dandy-dandelion',
+    emoji: '🌬️',
+    name: 'Dandy Dandelion',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Makes a wish with every fluffy puff.',
+  },
+  {
+    id: 'wiggles-the-waggler',
+    emoji: '💃',
+    name: 'Wiggles the Waggler',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Waggle-dances so wildly that the whole hive joins in.',
+  },
+  {
+    id: 'picnic-penny',
+    emoji: '🧺',
+    name: 'Picnic Penny',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Packs eleven snacks and shares every single one.',
+  },
+  {
+    id: 'raindrop-ralph',
+    emoji: '☔',
+    name: 'Raindrop Ralph',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Splashes through puddles under a lily-pad umbrella.',
+  },
+  {
+    id: 'goggle-gizmo',
+    emoji: '🥽',
+    name: 'Goggle Gizmo',
+    rarity: 'common',
+    collection: 'core',
+    caption: 'Wears swimming goggles to zoom through the honey.',
   },
   {
     id: 'nectarine-the-bold',
     emoji: '🌻',
     name: 'Nectarine the Bold',
     rarity: 'rare',
+    collection: 'core',
     caption: 'Flew all the way to the tallest sunflower and back before breakfast.',
   },
   {
@@ -57,13 +290,151 @@ export const STICKER_CATALOG: StickerDefinition[] = [
     emoji: '🕯️',
     name: 'Baron von Beeswax',
     rarity: 'rare',
+    collection: 'core',
     caption: 'Claims his family invented the honeycomb. Nobody can prove otherwise.',
+  },
+  {
+    id: 'queen-bumblina',
+    emoji: '👸',
+    name: 'Queen Bumblina',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Rules the hive with a kind heart and a very wobbly crown.',
+  },
+  {
+    id: 'wizard-whizzbuzz',
+    emoji: '🧙',
+    name: 'Wizard Whizzbuzz',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Casts spells that turn raindrops into lemonade.',
+  },
+  {
+    id: 'astro-bee',
+    emoji: '🚀',
+    name: 'Astro-Bee',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Flew to the moon and says it smells like cheese.',
+  },
+  {
+    id: 'captain-honeybeard',
+    emoji: '🦜',
+    name: 'Captain Honeybeard',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Hunts for buried treasure and always finds more honey.',
+  },
+  {
+    id: 'ninja-nectar',
+    emoji: '🥋',
+    name: 'Ninja Nectar',
+    rarity: 'rare',
+    collection: 'core',
+    caption: "So sneaky that even her own shadow can't find her.",
+  },
+  {
+    id: 'sir-stingalot',
+    emoji: '🛡️',
+    name: 'Sir Stingalot',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Guards the hive from grumpy clouds with a very shiny shield.',
+  },
+  {
+    id: 'beesaurus-rex',
+    emoji: '🦖',
+    name: 'Beesaurus Rex',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Roars a teeny-tiny roar, then asks for a hug.',
+  },
+  {
+    id: 'buzzbot-3000',
+    emoji: '🤖',
+    name: 'Buzzbot 3000',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Beeps, boops and bakes the perfect honey cookie.',
+  },
+  {
+    id: 'fairy-flutterwing',
+    emoji: '🧚',
+    name: 'Fairy Flutterwing',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Sprinkles glitter on sleepy flowers so they wake up smiling.',
+  },
+  {
+    id: 'madame-mystic-mel',
+    emoji: '🔮',
+    name: 'Madame Mystic Mel',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Predicts that tomorrow there will be honey.',
+  },
+  {
+    id: 'flurry-the-frosty',
+    emoji: '❄️',
+    name: 'Flurry the Frosty',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Wears three scarves and still says it is a little chilly.',
+  },
+  {
+    id: 'rainbow-ribbon',
+    emoji: '🌈',
+    name: 'Rainbow Ribbon',
+    rarity: 'rare',
+    collection: 'core',
+    caption: 'Slides down rainbows for fun and always lands in honey.',
+  },
+  {
+    id: 'spark-the-starter',
+    emoji: '🌟',
+    name: 'Spark the Starter',
+    rarity: 'milestone',
+    collection: 'core',
+    caption: 'Three days in a row! Spark lights up the hive to say hooray.',
+  },
+  {
+    id: 'wow-week-wendy',
+    emoji: '🏅',
+    name: 'Wow Week Wendy',
+    rarity: 'milestone',
+    collection: 'core',
+    caption: 'A whole week of play! Wendy hands out medals to everyone.',
+  },
+  {
+    id: 'double-week-duke',
+    emoji: '🏆',
+    name: 'Double-Week Duke',
+    rarity: 'milestone',
+    collection: 'core',
+    caption: 'Two weeks in a row, so Duke built a trophy out of honeycomb.',
+  },
+  {
+    id: 'marvelous-mabel',
+    emoji: '💎',
+    name: 'Marvelous Mabel',
+    rarity: 'milestone',
+    collection: 'core',
+    caption: 'A whole month! Her wings sparkle like tiny diamonds.',
+  },
+  {
+    id: 'super-stripe',
+    emoji: '🦸',
+    name: 'Super Stripe',
+    rarity: 'milestone',
+    collection: 'core',
+    caption: 'Sixty days of play! Super Stripe zooms in with a very flappy cape.',
   },
   {
     id: 'the-golden-honey-pot',
     emoji: '🍯',
     name: 'The Golden Honey Pot',
     rarity: 'milestone',
+    collection: 'core',
     caption: "A legendary pot said to hold a whole hive's worth of honey.",
   },
 ];

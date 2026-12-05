@@ -2168,3 +2168,80 @@ Built by the senior-software-engineer agent, then reviewed and finished in the m
 **Verification:** `npm test` 278 → 299 passing. `npx tsc --noEmit` clean. Web export builds and `npm run smoke:layout` passes. The agent's headless Chrome script passed 44/44 at 375×667 and 320×568. It seeds a 5-year-old and an 8-year-old and checks the 14/15/16-day and 7/8/9-day boundaries, v1 saves, the Home chip, the album banner and the Parent View streak headline, with no "0" streak and no page errors. Regression scripts still pass: Back navigation 88/88, setup 56/56, Word Lists/Instructions 36/36. I looked at screenshots of the resting chip, the lapsed state, the album nap banner, the Parent View streak card and the new age prompt. `/code-review`: fixed 1 important issue (a migrated save was only held in memory, so a birthday added mid-break could shorten it), 1 pre-existing one (corrupt saves threw on load) and 2 nits (a comment on when tuning changes apply, and an old test fixture). Checks ran from a copy outside OneDrive.
 
 Not met or left out: nothing. Not done: phone check of the resting chip and album banner; the optional long-nap copy.
+
+---
+
+### Epic 34 — Core Sticker Catalog (50 Stickers) and Collections Framework
+
+#### Objective
+
+Grow the 7-sticker placeholder into a **50-sticker core collection** with real pacing (rarity mix, streak milestones), and restructure the catalog into **collections** so new sets (holidays in Epic 35, and future packs) can be added as data only.
+
+#### User Story
+
+As a child, I want lots of different silly bees to collect, with special ones for long streaks, so there's always a new sticker to look forward to.
+
+#### Acceptance Criteria
+
+- **50 core stickers**: 30 common, 14 rare, 6 milestone (proposed mix; editable in data).
+- **Each sticker has:** a stable id, name, caption, rarity, collection, and placeholder emoji (until artwork exists). Content is age-appropriate (5–9), with no real people, brands, or scary content, and captions a parent can read aloud in one breath.
+- **The 7 existing sticker ids are kept** within the 50, so stickers already earned are never lost. Sticker ids are never renamed or reused (saved albums reference them), and the file comment says so.
+- **Daily earning:** a child's first completed play each day earns one sticker: a random **not-yet-earned** core sticker, weighted 80% common / 20% rare (weights editable in data). Once all non-milestone core stickers are earned, the child gets duplicates (the "twin bees" ×2 badge).
+- **Milestone stickers** are earned on reaching streak lengths of **3, 7, 14, 30, 60, and 100 days** (thresholds editable in data), on top of that day's sticker. Once earned they're kept forever, even if the streak later lapses.
+- **Collections:** the catalog is organised into collections (`core` now; holiday collections in Epic 35). Adding a new collection or sticker means **adding data only** — no screen or store code changes. A test proves a new collection appears in the album without code changes.
+- **Album UI** (Epic 26's screen) shows one section per collection with its own "N of M collected" count. Rarity order within a section stays as in the catalog. It's still usable at 320pt wide with 50+ slots (sections scroll; no lag).
+- **Day-one check** (UX Step 21): the empty-album first impression is reviewed with 50 silhouettes. A collapsed "more to discover" treatment is acceptable if the wall of gray feels discouraging.
+
+#### Tasks
+
+- Restructure `sticker-catalog.ts` into collections plus a sticker list. Write the 50 names, captions, and emojis (content task, with product review of the list before it's merged).
+- Replace the store's placeholder `awardSticker` with a pure, unit-tested `pickDailySticker(catalog, album, random)` and `milestonesReached(streak, album)`, with an injectable random source so tests are repeatable.
+- Update the album screen to group by collection.
+- Migrate the album `schemaVersion` if the stored shape changes.
+
+#### Open Questions
+
+- Should a duplicate show the ×N badge or just be skipped quietly? Epic 26 shows ×N. Keep it unless UX objects.
+- Real sticker artwork: an art-pipeline follow-up, like the character asset system (Epics 7/9).
+
+#### Depends On
+
+Nothing hard. Best after Epic 31 so stickers are already per child, but it doesn't have to be.
+
+#### Revised: Implemented
+
+Built by the senior-software-engineer agent, then reviewed and finished in the main session. The product owner approved the 50-sticker list and the milestone catch-up on 2026-12-04.
+
+**What landed:**
+- **`sticker-catalog.ts`:**
+  - Restructured into `STICKER_COLLECTIONS` (one row: `core`, "The Buzz Gang", a placeholder name) and 50 stickers in rarity order: 30 common, 14 rare, 6 milestone. Each has an id, name, caption, rarity, collection and a placeholder emoji.
+  - All 7 old ids are kept with their original rarity, and a test checks this. The file comment says ids are never renamed or reused.
+- **`sticker-tuning.ts`** (new, placeholders): `DAILY_RARITY_WEIGHTS` (80/20), `MILESTONE_STICKERS` (3, 7, 14, 30, 60 and 100 days, each mapped to a sticker), `DAILY_STICKER_COLLECTION` and `MYSTERY_PREVIEW_COUNT` (5).
+- **`sticker-earning-logic.ts`** (new, pure, tested with an injectable random source):
+  - `pickDailySticker` chooses a rarity by weight, then an unearned non-milestone `core` sticker. If a rarity has run out, it uses the other. Once everything is earned it hands out duplicates (×N badge).
+  - `milestonesReached` returns every milestone whose day is at or below the streak and not yet owned. Milestones are kept forever.
+  - `awardForPlay` gives the day's sticker, then any milestones on top.
+- **`daily-rewards-store.ts`:** uses `awardForPlay` instead of the placeholder `awardSticker`. Epic 33's migration, write-back and corrupt-save fallback are unchanged.
+- **Album (`sticker-album.ts`, `StickerAlbumScreen.tsx`):**
+  - One section per collection, each with its own "N of M collected". A new collection appears with data only, and a test proves it.
+  - The day-one album is collapsed. It shows the earned stickers, 5 mystery slots and the next milestone to reach (the streak goal), with a "+ N more to discover" / "Show fewer" button (48pt). When 5 or fewer are left to find, it shows everything.
+- **Parent View:** sticker counts now use the album's collection names and order (it will read "The Buzz Gang 12 / 50 · …" once holidays land). It skips unlisted collections exactly as the album does.
+- **Schema:** no change. The saved album is still `earned` keyed by id, so no migration was needed and every earned sticker survives.
+
+**Judgment calls:**
+- The album starts collapsed rather than as a wall of 50 grey slots. The full grid is one tap away.
+- The next milestone is always visible when collapsed (from review), so the streak goal shows from day one.
+- The daily pick only draws from `core`, so holiday collections (Epic 35) won't change normal days.
+- The ×N duplicate badge is kept (the spec's default).
+- **Milestone catch-up:** a child already on a long streak earns every passed milestone at their next play (for example, 4 at once at 30 days). Approved by the product owner.
+
+**Verification:**
+- `npm test` 299 → 338 passing. `npx tsc --noEmit` clean.
+- Web export builds and `npm run smoke:layout` passes.
+- The album headless Chrome script passed 113/113 at 375×667 and 320×568. It seeds an empty album, day one, partly full, almost full, and all earned with duplicates, and checks section counts, collapse/expand, the toggle text, ×N badges, the caption popup, no horizontal overflow and the Parent View counts.
+- Regression scripts all pass: Back navigation 92/92 (the script was recreated and now also opens and closes the Sticker Album), streaks 44/44, setup 56/56, Word Lists/Instructions 36/36.
+- Screenshots I looked at: the day-one album collapsed and expanded, partly full at 320, all earned, the bottom of the expanded album at 320, and Parent View counts.
+- `/code-review` found no blocking bugs. Fixed: the hidden next milestone and Parent View labels. Noted: the silent milestone catch-up (approved) and the stale expanded state (minor, left).
+- Checks ran from a copy outside OneDrive.
+
+Not met or left out: nothing. Not done: real sticker art (emoji placeholders); a "new sticker!" reveal when one is earned; milestone slots don't say which streak day unlocks them.

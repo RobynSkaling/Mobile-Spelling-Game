@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–33 and 37–40, 2026-12-01.
+Last full sweep: Epics 1–34 and 37–40, 2026-12-04.
 
 ---
 
@@ -47,6 +47,7 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
 - [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
 - [ ] **Tablet screenshots** of the parent and family screens. *(Epic 30)*
 - [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
+- [ ] **Sticker album on a phone (about 320pt wide):** scrolling the expanded 50-slot album, the "+ N more to discover" / "Show fewer" button, the gold shimmer on many earned milestones, and whether placeholder emoji (🥋 🛹 🧚 🤹) show on older Android. Also check whether the black bars on the hex slots' left and right edges (seen in the web render, pre-existing `Hexagon`) show on a device. Then the earn flow over several real days. *(Epic 34)*
 - [ ] **Age-based grace on a phone:** the "zzz" resting chip on Home and the nap banner in the Sticker Album during a long break, and the Parent View "Add … birth month and year" prompt for a child with no age. *(Epic 33)*
 - [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
 - [ ] **Audio on a real device:** music loop, rate ramp and stop behaviour. Blocked until real audio files exist. *(Epics 20, 22, 23)*
@@ -62,6 +63,7 @@ These values work but were never ratified by product/UX.
 - [ ] **Bee Line wrong-order policy:** defaults to `'keep-chain'` (UX recommendation). Product hasn't ratified it. Switching to `'break-chain'` is a one-line change in `DEFAULT_BEE_LINE_TUNING`. *(Epic 18)*
 - [ ] **Steal attempts at the `Taunting` tier (Hard mode):** the build follows architecture 25.11.4 (telegraph-only, always fails) rather than the epic text ("Interfering and up"). Product to confirm. One-line change in `STEAL_TUNING_BY_TIER`. *(Epic 10.5)*
 - [ ] **Album icon 📒** is a placeholder. *(Epic 27)*
+- [ ] **Sticker pacing:** the 80/20 common/rare mix, milestone days (3, 7, 14, 30, 60, 100), and the collapsed album's 5 mystery slots (`MYSTERY_PREVIEW_COUNT`) are starting values in `src/data/rewards/sticker-tuning.ts`. The core collection name "The Buzz Gang" is a placeholder. *(Epic 34)*
 - [ ] **Grace days by age:** 14 days (5 and under) / 7 days (6 and over), and the band edge at 5/6, are the product owner's starting numbers. Edit `src/data/rewards/streak-tuning.ts`; changes apply from each child's next play. *(Epic 33)*
 
 ## 3. Missing assets (plumbing is built, waiting on art and audio)
@@ -72,6 +74,7 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Character artwork and voice lines:** `character-images.ts` / `character-audio.ts` are only partly filled. Add one `require()` line per variant as files land. *(Epic 7)*
 - [ ] **Sound effects:** `SOUND_EFFECTS` in `sound-effects-service.ts` is empty, including the `bee-line-timeout` cue. *(Epics 20, 23)*
 - [ ] **Music tracks:** `MUSIC_TRACKS` is empty, including `bee-line-impossible-chase`. *(Epics 22, 23)*
+- [ ] **Sticker artwork:** all 50 core stickers use placeholder emoji. Needs an art pipeline like the character assets (Epics 7/9). *(Epic 34)*
 - [ ] **Music/effects data registry** (like `character-roster.ts`). Not built because no track/effect list exists yet. *(Epic 7)*
 - [ ] **Open audio decision:** is "accelerating music" a `playbackRate` ramp on one track, or a crossfade between tracks recorded at different tempos? Both fit the existing `AcceleratingMusicCue` shape. *(Epic 22)*
 
@@ -92,6 +95,8 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **"Your family" step is skipped if the app closes mid-setup.** After the first child is saved, a restart goes Home (normal launch routing). The parent can still add siblings via Parent View → Manage children → "+ Add another child". A "setup finished" flag set by "Done" would fix it if parents miss it. *(Epic 39 review)*
 - [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm`, `HomeScreen` and others); new code uses `theme.colors.text`. Sweep them in one pass. *(Epic 39 review, pre-existing)*
 - [ ] **Age is worked out from birth month and year only** (birthday counted as the 1st of the month), so a child's grace allowance can switch up to a month early. Fine for streaks; revisit only if age is used for anything stricter. *(Epic 33)*
+- [ ] **No "new sticker!" moment:** earning a sticker (or several milestones at once, e.g. the one-time catch-up for long streaks) just adds it to the album. A reveal or "new" marker would make it land. Milestone slots also don't hint which streak day unlocks them. *(Epic 34)*
+- [ ] **Album expanded state isn't reset** when the album closes, so "Show fewer" disappears once a section has 5 or fewer left. Minor. *(Epic 34 review)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
 
 ## 5. Open product/UX decisions
@@ -105,7 +110,6 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Do villains ever get an active mechanic in Bee Line?** Deferred until the mistake/timer tone is playtested with kids. *(Epic 24)*
 - [ ] **Does the Bee Line running score persist anywhere?** If it ever does, it must be a new, separately named field, never `session-store`'s `score`. *(Epic 20)*
 - [ ] **Sticker earn trigger:** first completed session of the day (built), or something else? Product to confirm. *(Epic 25)*
-- [ ] **Day-one discouragement:** day one shows 1 earned sticker and many grey silhouettes. Revisit once the 50-sticker catalog lands. *(Epic 26; affects Epic 34)*
 - [ ] **Data surviving a reinstall or a new device** needs cloud storage. It's out of scope for an offline-first app and listed under "Deferred" in the roadmap. *(Epic 25)*
 - [ ] **Private word lists per child?** Shared only, for now. *(Epic 31)*
 - [ ] **Picture PIN per child**, to stop siblings playing as each other? Not now; revisit if parents ask. *(Epic 30)*
@@ -133,6 +137,8 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Grace-day policy is a placeholder~~: replaced by age-based grace (longest gap, resets each play), built in Epic 33.
 - ~~Show streak status in Parent View~~: shown in the per-child report, Epic 32.
 - ~~Final Test history UI~~: added to Parent View reports, Epic 32.
+- ~~Day-one discouragement (1 earned sticker among many grey silhouettes)~~: the album starts collapsed (earned + 5 mystery + the next milestone goal, "+ N more to discover"). Epic 34.
+- ~~7-sticker placeholder catalog~~: 50 core stickers in collections, approved by the product owner 2026-12-04. Epic 34.
 - ~~Own word lists buried under the built-in ones; no Bee Line how-to on Instructions~~: Epic 40.
 - ~~Child form looks ready (green) while empty; setup assumes one child~~: grey "not ready" button with a hint, and a "Your family" step. Epic 39.
 - ~~Parent gate could offer to create a new PIN on a cold open (before the saved family loaded)~~: gate and setup now wait for the family. Epic 39.

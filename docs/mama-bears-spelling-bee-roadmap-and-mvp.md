@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–33 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–34 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–33 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–34 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Rewards content:** a 50-sticker core catalog (Epic 34), and 20 holiday stickers in a collection model that can grow (Epic 35).
+- **Rewards content:** 20 holiday stickers as new collections (Epic 35).
 - **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
 - **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
 
@@ -116,10 +116,9 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–33, 37–40 | — | Done. See work-log.md |
-| 1 | **34 — 50-sticker core catalog & collections** | — | Next. Content-heavy (50 names and captions); independent of 33, can run in parallel |
-| 2 | 35 — Holiday sticker collections | 34 | |
-| 3 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
+| ✅ | 27–34, 37–40 | — | Done. See work-log.md |
+| 1 | **35 — Holiday sticker collections** | 34 (done) | Next. Content task: 20 names and captions for product review |
+| 2 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
 | — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
 
 ---
@@ -129,45 +128,6 @@ These shape several epics, so they are stated once here rather than buried:
 The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37–40 are all done (Bee Line touch, Exit crash and navigation, child setup, word lists and Instructions polish). They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 34 — Core Sticker Catalog (50 Stickers) and Collections Framework
-
-#### Objective
-
-Grow the 7-sticker placeholder into a **50-sticker core collection** with real pacing (rarity mix, streak milestones), and restructure the catalog into **collections** so new sets (holidays in Epic 35, and future packs) can be added as data only.
-
-#### User Story
-
-As a child, I want lots of different silly bees to collect, with special ones for long streaks, so there's always a new sticker to look forward to.
-
-#### Acceptance Criteria
-
-- **50 core stickers**: 30 common, 14 rare, 6 milestone (proposed mix; editable in data).
-- **Each sticker has:** a stable id, name, caption, rarity, collection, and placeholder emoji (until artwork exists). Content is age-appropriate (5–9), with no real people, brands, or scary content, and captions a parent can read aloud in one breath.
-- **The 7 existing sticker ids are kept** within the 50, so stickers already earned are never lost. Sticker ids are never renamed or reused (saved albums reference them), and the file comment says so.
-- **Daily earning:** a child's first completed play each day earns one sticker: a random **not-yet-earned** core sticker, weighted 80% common / 20% rare (weights editable in data). Once all non-milestone core stickers are earned, the child gets duplicates (the "twin bees" ×2 badge).
-- **Milestone stickers** are earned on reaching streak lengths of **3, 7, 14, 30, 60, and 100 days** (thresholds editable in data), on top of that day's sticker. Once earned they're kept forever, even if the streak later lapses.
-- **Collections:** the catalog is organised into collections (`core` now; holiday collections in Epic 35). Adding a new collection or sticker means **adding data only** — no screen or store code changes. A test proves a new collection appears in the album without code changes.
-- **Album UI** (Epic 26's screen) shows one section per collection with its own "N of M collected" count. Rarity order within a section stays as in the catalog. It's still usable at 320pt wide with 50+ slots (sections scroll; no lag).
-- **Day-one check** (UX Step 21): the empty-album first impression is reviewed with 50 silhouettes. A collapsed "more to discover" treatment is acceptable if the wall of gray feels discouraging.
-
-#### Tasks
-
-- Restructure `sticker-catalog.ts` into collections plus a sticker list. Write the 50 names, captions, and emojis (content task, with product review of the list before it's merged).
-- Replace the store's placeholder `awardSticker` with a pure, unit-tested `pickDailySticker(catalog, album, random)` and `milestonesReached(streak, album)`, with an injectable random source so tests are repeatable.
-- Update the album screen to group by collection.
-- Migrate the album `schemaVersion` if the stored shape changes.
-
-#### Open Questions
-
-- Should a duplicate show the ×N badge or just be skipped quietly? Epic 26 shows ×N. Keep it unless UX objects.
-- Real sticker artwork: an art-pipeline follow-up, like the character asset system (Epics 7/9).
-
-#### Depends On
-
-Nothing hard. Best after Epic 31 so stickers are already per child, but it doesn't have to be.
 
 ---
 
