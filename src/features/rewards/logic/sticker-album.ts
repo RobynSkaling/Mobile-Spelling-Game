@@ -1,5 +1,6 @@
-import { StickerCollection, StickerDefinition } from '@/data/rewards/sticker-catalog';
-import { EarnedSticker, StickerId } from '@/stores/daily-rewards-logic';
+import { HolidayWindow, StickerCollection, StickerDefinition } from '@/data/rewards/sticker-catalog';
+import { DayKey, EarnedSticker, StickerId } from '@/stores/daily-rewards-logic';
+import { isInWindow, monthDay } from '@/stores/sticker-earning-logic';
 
 export type AlbumSlot = {
   sticker: StickerDefinition;
@@ -82,4 +83,53 @@ export function visibleSlots(
     return false;
   });
   return { slots, hiddenCount: mystery - mysteryShown };
+}
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function monthName(monthDay: string): string {
+  return MONTHS[Number(monthDay.slice(0, 2)) - 1] ?? '';
+}
+
+export type CollectionStatus =
+  /** No window (the core set): always open, no note. */
+  | { kind: 'always' }
+  /** A holiday that is on today. */
+  | { kind: 'here'; note: string }
+  /** A holiday that isn't on today. Earned stickers stay; the rest wait for next year. */
+  | { kind: 'away'; note: string };
+
+/** Whether a collection can be earned today, with the short friendly note the album shows under its
+ *  title (Epic 35). Uses the same local day key as streaks. */
+export function collectionStatus(collection: StickerCollection, today: DayKey): CollectionStatus {
+  const { window } = collection;
+  if (!window) {
+    return { kind: 'always' };
+  }
+  if (isInWindow(window, today)) {
+    return { kind: 'here', note: `Here now, until ${Number(window.end.slice(3))} ${monthName(window.end)}!` };
+  }
+  return { kind: 'away', note: awayNote(window, today) };
+}
+
+/** "Comes back in October!", unless that would name the month we're already in: then it's either
+ *  still to come this month ("Starts on 31 December!") or just finished ("Back next December!"). */
+function awayNote(window: HolidayWindow, today: DayKey): string {
+  const todayMd = monthDay(today);
+  if (todayMd.slice(0, 2) !== window.start.slice(0, 2)) {
+    return `Comes back in ${monthName(window.start)}!`;
+  }
+  return todayMd < window.start
+    ? `Starts on ${Number(window.start.slice(3))} ${monthName(window.start)}!`
+    : `Back next ${monthName(window.start)}!`;
+}
+
+/** Holiday sections that are on today move to the top, so a child opening the album on Halloween sees
+ *  the Halloween stickers first. Everything else keeps its collection order. */
+export function orderSectionsForToday(sections: AlbumSection[], today: DayKey): AlbumSection[] {
+  const isHere = (section: AlbumSection) => collectionStatus(section.collection, today).kind === 'here';
+  return [...sections.filter(isHere), ...sections.filter((section) => !isHere(section))];
 }

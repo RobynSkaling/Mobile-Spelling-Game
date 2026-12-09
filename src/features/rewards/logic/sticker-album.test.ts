@@ -2,7 +2,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { STICKER_CATALOG, STICKER_COLLECTIONS, StickerDefinition } from '@/data/rewards/sticker-catalog';
 import { MYSTERY_PREVIEW_COUNT } from '@/data/rewards/sticker-tuning';
-import { buildAlbumSections, buildAlbumSlots, countCollected, visibleSlots } from './sticker-album';
+import {
+  buildAlbumSections,
+  buildAlbumSlots,
+  collectionStatus,
+  countCollected,
+  orderSectionsForToday,
+  visibleSlots,
+} from './sticker-album';
 
 const CATALOG: StickerDefinition[] = [
   { id: 'a', emoji: '🎩', name: 'A', rarity: 'common', collection: 'core', caption: 'a' },
@@ -99,9 +106,9 @@ describe('buildAlbumSections', () => {
     assert.equal(sections[0].total, 3);
   });
 
-  it('makes one section of 50 for the real catalog', () => {
+  it('makes the 50-sticker core section then five holiday sections of 4 for the real catalog', () => {
     const sections = buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, {});
-    assert.deepEqual(sections.map((section) => section.total), [50]);
+    assert.deepEqual(sections.map((section) => section.total), [50, 4, 4, 4, 4, 4]);
   });
 });
 
@@ -161,5 +168,54 @@ describe('visibleSlots', () => {
     const { slots, hiddenCount } = visibleSlots(section(earned), false, PREVIEW);
     assert.equal(slots.length, 20);
     assert.equal(hiddenCount, 0);
+  });
+});
+
+describe('collectionStatus', () => {
+  const halloween = STICKER_COLLECTIONS.find((c) => c.id === 'halloween')!;
+  const newYear = STICKER_COLLECTIONS.find((c) => c.id === 'new-year')!;
+
+  it('has no note for the always-open core set', () => {
+    assert.deepEqual(collectionStatus(STICKER_COLLECTIONS[0], '2026-10-20'), { kind: 'always' });
+  });
+
+  it('says when a holiday is on and when it ends', () => {
+    assert.deepEqual(collectionStatus(halloween, '2026-10-20'), { kind: 'here', note: 'Here now, until 31 October!' });
+    assert.deepEqual(collectionStatus(newYear, '2026-12-31'), { kind: 'here', note: 'Here now, until 7 January!' });
+  });
+
+  it('says which month a holiday comes back in when it is away', () => {
+    assert.deepEqual(collectionStatus(halloween, '2026-03-01'), { kind: 'away', note: 'Comes back in October!' });
+    assert.deepEqual(collectionStatus(newYear, '2026-06-01'), { kind: 'away', note: 'Comes back in December!' });
+  });
+
+  it("never says 'Comes back in' the month we're already in", () => {
+    // Before the start, same month: it's still coming this month.
+    assert.deepEqual(collectionStatus(halloween, '2026-10-05'), { kind: 'away', note: 'Starts on 17 October!' });
+    assert.deepEqual(collectionStatus(newYear, '2026-12-08'), { kind: 'away', note: 'Starts on 31 December!' });
+    // Just finished this month: next year.
+    const winter = STICKER_COLLECTIONS.find((c) => c.id === 'winter')!;
+    assert.deepEqual(collectionStatus(winter, '2026-12-31'), { kind: 'away', note: 'Back next December!' });
+  });
+});
+
+describe('orderSectionsForToday', () => {
+  it('moves the holiday that is on to the top and keeps the rest in order', () => {
+    const sections = buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, {});
+    assert.deepEqual(
+      orderSectionsForToday(sections, '2026-10-20').map((s) => s.collection.id),
+      ['halloween', 'core', 'new-year', 'valentines', 'spring', 'winter'],
+    );
+    assert.deepEqual(
+      orderSectionsForToday(sections, '2026-07-01').map((s) => s.collection.id),
+      ['core', 'new-year', 'valentines', 'spring', 'halloween', 'winter'],
+    );
+  });
+
+  it('shows every holiday slot without a "more" button (4 is under the preview count)', () => {
+    const sections = buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, {});
+    for (const section of sections.filter((s) => s.collection.window)) {
+      assert.equal(visibleSlots(section, false, MYSTERY_PREVIEW_COUNT).hiddenCount, 0, section.collection.id);
+    }
   });
 });

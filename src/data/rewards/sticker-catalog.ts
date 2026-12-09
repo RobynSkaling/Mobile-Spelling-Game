@@ -2,10 +2,17 @@ import { StickerId, StickerRarity } from '@/stores/daily-rewards-logic';
 
 export type CollectionId = string;
 
+/** A yearly earn window as month-day pairs ('MM-DD'), inclusive, on the device's local date. A window
+ *  whose start is after its end (e.g. '12-31' to '01-07') crosses New Year. */
+export type HolidayWindow = { start: string; end: string };
+
 export type StickerCollection = {
   id: CollectionId;
   /** Shown as the album section title. */
   name: string;
+  /** Holiday collections only (Epic 35): its stickers can be earned only inside this window, and are
+   *  kept forever once earned. A collection without a window is always open. */
+  window?: HolidayWindow;
 };
 
 export type StickerDefinition = {
@@ -32,11 +39,23 @@ export type StickerDefinition = {
  *
  * Names, captions and emoji are all PLACEHOLDERS for product review; real artwork is a follow-up.
  */
-export const STICKER_COLLECTIONS: StickerCollection[] = [{ id: 'core', name: 'The Buzz Gang' }];
+export const STICKER_COLLECTIONS: StickerCollection[] = [
+  { id: 'core', name: 'The Buzz Bunch' },
+  // Holiday collections (Epic 35), in calendar order. To add one (a birthday set, Diwali, Lunar New
+  // Year...), add a row with its window and give 4 stickers that collection id. No code changes.
+  // The windows are the roadmap's proposed dates (PLACEHOLDER: product may tune them; a test checks
+  // they stay valid and never overlap).
+  { id: 'new-year', name: 'New Year', window: { start: '12-31', end: '01-07' } },
+  { id: 'valentines', name: "Valentine's", window: { start: '02-07', end: '02-14' } },
+  // A fixed window, so the app never has to work out Easter's moving date.
+  { id: 'spring', name: 'Spring', window: { start: '03-20', end: '04-30' } },
+  { id: 'halloween', name: 'Halloween', window: { start: '10-17', end: '10-31' } },
+  { id: 'winter', name: 'Winter Holidays', window: { start: '12-01', end: '12-30' } },
+];
 
 /** The core set: 30 common, 14 rare and 6 milestone (milestones are earned by streak length, see
  *  sticker-tuning.ts). Written in rarity order, which is the order the album shows them in. */
-export const STICKER_CATALOG: StickerDefinition[] = [
+const CORE_STICKERS: StickerDefinition[] = [
   {
     id: 'sir-buzzworth',
     emoji: '🎩',
@@ -438,6 +457,174 @@ export const STICKER_CATALOG: StickerDefinition[] = [
     caption: "A legendary pot said to hold a whole hive's worth of honey.",
   },
 ];
+
+/** Holiday stickers (Epic 35): 4 per holiday collection (3 common, 1 rare), earnable only inside that
+ *  collection's window. Never drawn on an ordinary day; see sticker-earning-logic.ts. */
+export const HOLIDAY_STICKERS: StickerDefinition[] = [
+  {
+    id: 'countdown-cora',
+    emoji: '🎆',
+    name: 'Countdown Cora',
+    rarity: 'common',
+    collection: 'new-year',
+    caption: 'Counts down from ten, then forgets what comes after one.',
+  },
+  {
+    id: 'party-popper-pip',
+    emoji: '🎉',
+    name: 'Party Popper Pip',
+    rarity: 'common',
+    collection: 'new-year',
+    caption: 'Pops at midnight. And at breakfast. And at lunch.',
+  },
+  {
+    id: 'resolution-rex',
+    emoji: '📝',
+    name: 'Resolution Rex',
+    rarity: 'common',
+    collection: 'new-year',
+    caption: 'This year he promises to buzz more quietly. BZZZZ!',
+  },
+  {
+    id: 'sparkle-hat-sadie',
+    emoji: '🥳',
+    name: 'Sparkle Hat Sadie',
+    rarity: 'rare',
+    collection: 'new-year',
+    caption: 'Her party hat is taller than she is. Much, much taller.',
+  },
+  {
+    id: 'bee-mine-benny',
+    emoji: '💌',
+    name: 'Bee Mine Benny',
+    rarity: 'common',
+    collection: 'valentines',
+    caption: 'Writes a card for every flower in the garden.',
+  },
+  {
+    id: 'honey-hug-holly',
+    emoji: '🤗',
+    name: 'Honey Hug Holly',
+    rarity: 'common',
+    collection: 'valentines',
+    caption: 'Gives the stickiest hugs in the whole hive.',
+  },
+  {
+    id: 'petal-posy',
+    emoji: '🌹',
+    name: 'Petal Posy',
+    rarity: 'common',
+    collection: 'valentines',
+    caption: 'Hides inside roses and pops out to say hello.',
+  },
+  {
+    id: 'cupid-buzz',
+    emoji: '💘',
+    name: 'Cupid Buzz',
+    rarity: 'rare',
+    collection: 'valentines',
+    caption: 'His tiny arrows are made of honey. Very sticky, very sweet.',
+  },
+  {
+    id: 'egg-hunt-elsie',
+    emoji: '🥚',
+    name: 'Egg Hunt Elsie',
+    rarity: 'common',
+    collection: 'spring',
+    caption: 'Found twelve eggs. Lost thirteen. Still counting.',
+  },
+  {
+    id: 'bunny-ears-bo',
+    emoji: '🐰',
+    name: 'Bunny Ears Bo',
+    rarity: 'common',
+    collection: 'spring',
+    caption: 'Wears bunny ears and hops instead of flying.',
+  },
+  {
+    id: 'hatchling-hattie',
+    emoji: '🐣',
+    name: 'Hatchling Hattie',
+    rarity: 'common',
+    collection: 'spring',
+    caption: 'Just hatched and already buzzing about it.',
+  },
+  {
+    id: 'chocolate-chip',
+    emoji: '🍫',
+    name: 'Chocolate Chip',
+    rarity: 'rare',
+    collection: 'spring',
+    caption: 'Swapped honey for chocolate. Just for one week. Maybe two.',
+  },
+  {
+    id: 'pumpkin-patch-percy',
+    emoji: '🎃',
+    name: 'Pumpkin Patch Percy',
+    rarity: 'common',
+    collection: 'halloween',
+    caption: 'Carved a smile on his pumpkin. It smiled back.',
+  },
+  {
+    id: 'boo-bee',
+    emoji: '👻',
+    name: 'Boo Bee',
+    rarity: 'common',
+    collection: 'halloween',
+    caption: 'Tries very hard to be spooky, but always giggles first.',
+  },
+  {
+    id: 'bat-wing-betty',
+    emoji: '🦇',
+    name: 'Bat Wing Betty',
+    rarity: 'common',
+    collection: 'halloween',
+    caption: 'Stuck bat wings on her bee wings. Now she flies in circles.',
+  },
+  {
+    id: 'broomstick-bea',
+    emoji: '🧹',
+    name: 'Broomstick Bea',
+    rarity: 'rare',
+    collection: 'halloween',
+    caption: 'Her magic spell turns broccoli into honey cake. Nearly.',
+  },
+  {
+    id: 'snowbee-sam',
+    emoji: '⛄',
+    name: 'Snowbee Sam',
+    rarity: 'common',
+    collection: 'winter',
+    caption: 'Built a snowman with tiny wings. Brrr-zzz!',
+  },
+  {
+    id: 'cocoa-cuddles',
+    emoji: '☕',
+    name: 'Cocoa Cuddles',
+    rarity: 'common',
+    collection: 'winter',
+    caption: 'Warms her toes on a mug of hot cocoa.',
+  },
+  {
+    id: 'jingle-buzz',
+    emoji: '🔔',
+    name: 'Jingle Buzz',
+    rarity: 'common',
+    collection: 'winter',
+    caption: 'Wears bells on his wings so everyone hears him coming.',
+  },
+  {
+    id: 'gift-wrap-gwen',
+    emoji: '🎁',
+    name: 'Gift Wrap Gwen',
+    rarity: 'rare',
+    collection: 'winter',
+    caption: 'Wraps every present twice, just to be sure.',
+  },
+];
+
+/** Every sticker, core then holidays. This is what the album, earning and Parent View read. */
+export const STICKER_CATALOG: StickerDefinition[] = [...CORE_STICKERS, ...HOLIDAY_STICKERS];
 
 export function getStickerById(id: StickerId): StickerDefinition | undefined {
   return STICKER_CATALOG.find((sticker) => sticker.id === id);

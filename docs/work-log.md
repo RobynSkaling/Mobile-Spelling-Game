@@ -2245,3 +2245,94 @@ Built by the senior-software-engineer agent, then reviewed and finished in the m
 - Checks ran from a copy outside OneDrive.
 
 Not met or left out: nothing. Not done: real sticker art (emoji placeholders); a "new sticker!" reveal when one is earned; milestone slots don't say which streak day unlocks them.
+
+---
+
+### Epic 35 — Holiday Sticker Collections (20 Stickers, Easy to Extend)
+
+#### Objective
+
+Add **20 holiday-themed stickers** that can be earned only during each holiday's window, using Epic 34's collections so future holidays are a data-only addition.
+
+#### User Story
+
+As a child, I want special stickers that only show up around holidays, so playing on Halloween or Valentine's Day feels extra exciting.
+
+#### Acceptance Criteria
+
+- **5 holiday collections × 4 stickers = 20** (proposed set, regional review below):
+
+  | Collection | Earn window (local date, inclusive) |
+  |---|---|
+  | New Year | 31 Dec – 7 Jan (crosses the year boundary) |
+  | Valentine's | 7 – 14 Feb |
+  | Spring (Easter-time) | 20 Mar – 30 Apr |
+  | Halloween | 17 – 31 Oct |
+  | Winter Holidays | 1 – 30 Dec |
+
+  "Spring" has a fixed window, so the app doesn't need to calculate Easter's moving date.
+- **Earning:** during a holiday window, the day's sticker comes from that holiday's unearned stickers first. Once all 4 are earned, it falls back to the core collection. Milestones still apply.
+- **Outside the window:** that holiday's section shows its silhouettes with a friendly "Comes back in October!" note. Holiday stickers already earned are kept forever.
+- **A window that crosses the year** (New Year) works correctly, and a unit test covers 31 Dec and 1 Jan.
+- **Adding a new holiday** (e.g. a birthday sticker or a regional festival) means adding one collection entry with its window and stickers. No code changes, and a test proves it.
+- Windows use the device's local date (the same `localDayKey` as streaks), so a child playing at 9pm on 31 Oct still gets Halloween.
+
+#### Tasks
+
+- Add an optional `window: { start: 'MM-DD', end: 'MM-DD' }` to the collection data, plus a pure, unit-tested `activeCollections(today)`.
+- Write the 20 holiday names, captions, and emojis.
+- Extend `pickDailySticker` to prefer active holiday collections.
+- Album: holiday sections and the "comes back in…" note.
+
+#### Open Questions
+
+- **Regional and cultural fit:** the proposed holidays fit the UK/US/Canada/Australia. Product should confirm the target markets, and whether to add e.g. Diwali or Lunar New Year (data-only once this epic exists).
+- Should a child who missed a holiday be able to earn its stickers later? **Recommendation:** no. Waiting for next year is part of the charm.
+
+#### Depends On
+
+Epic 34.
+
+#### Revised: Implemented
+
+On 2026-12-08 the product owner approved the 20 holiday stickers below, agreed that holiday stickers can't be earned once the window closes, and asked to rename the core set (chosen: "The Buzz Bunch").
+
+**What landed:**
+- **`sticker-catalog.ts`:**
+  - 5 holiday collections, each with an optional `window: { start, end }` (`'MM-DD'`, the device's local date, both ends included).
+  - 20 holiday stickers, 3 common and 1 rare per holiday.
+  - `STICKER_CATALOG` is now the core stickers plus the holiday ones.
+  - The core set is renamed from "The Buzz Gang" to "The Buzz Bunch".
+- **`sticker-earning-logic.ts`** (pure, tested):
+  - `isInWindow` handles windows that cross New Year. Also added: `activeCollections(today)` and `pickHolidaySticker`.
+  - During a window, `awardForPlay` gives one of that holiday's unearned stickers first, with the same 80/20 rarity weights as the core draw. Once all 4 are earned it goes back to the core draw. Holiday stickers are never given twice. Milestones still come on top.
+- **Album:**
+  - Each holiday section has a note: "Here now, until 30 December!" (gold) while it's on; "Comes back in October!" when it isn't. If the holiday starts or has just ended this month, it reads "Starts on 31 December!" or "Back next December!".
+  - The holiday that's on moves to the top of the album.
+  - Tapping a mystery holiday sticker says when it can be found.
+- **Parent View** counts list each holiday collection after the core set.
+- **Schema:** no change. Earned stickers are still keyed by id, so no migration was needed.
+
+**Judgment calls:**
+- A holiday's stickers can't be earned after its window closes (the epic's recommendation, agreed by the product owner). Holiday stickers already earned are kept forever.
+- The holiday that's on today moves to the top of the album, so a child sees it first.
+- Holiday picks use the core rarity weights, so a holiday's rare sticker really is rarer (from review).
+- The album works out "today" when it opens. If it's left open past midnight, the notes update the next time it opens.
+- The window dates are the roadmap's proposed dates, marked as placeholders the product owner can tune.
+
+**Verification:**
+- `npm test` 338 → 360 passing. `npx tsc --noEmit` clean.
+- The web export now builds in place in the OneDrive folder again, and `npm run smoke:layout` passes.
+- A headless Chrome album script passed 96/96 at 375×667 and 320×568. It faked 5 dates (8 Dec, 31 Dec, 1 Jan, 20 Oct, 15 Jun) and checked section order, the notes, counts, the mystery popup text, no sideways overflow and no page errors.
+- Screenshots I looked at: Winter on (8 Dec), the core section collapsed at 320, Halloween and Winter "away" notes (15 Jun), and the mystery holiday popup at 320.
+- `/code-review` found 7 nits. Fixed 6:
+  - a note naming the month we're already in;
+  - a "Play today" promise after the child had already played;
+  - the holiday rare not being rarer;
+  - a "9pm local" test that didn't use local time;
+  - the tech-debt name;
+  - the placeholder marker on the windows.
+  Left: the album open past midnight.
+- No phone check was needed before finishing: no gestures, navigation or platform APIs changed.
+
+Not met or left out: nothing. Not done: holiday sticker art (emoji placeholders); holidays for other countries (post-release); weekly special stickers (Epic 44); a celebration when a sticker is earned (Epic 43).

@@ -1,9 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STICKER_CATALOG, StickerDefinition } from '@/data/rewards/sticker-catalog';
+import { STICKER_CATALOG, STICKER_COLLECTIONS, StickerCollection, StickerDefinition } from '@/data/rewards/sticker-catalog';
 import { DAILY_RARITY_WEIGHTS, DAILY_STICKER_COLLECTION, MILESTONE_STICKERS } from '@/data/rewards/sticker-tuning';
-import { StickerAlbumState } from './daily-rewards-logic';
-import { addSticker, awardForPlay, milestonesReached, pickDailySticker, RandomSource } from './sticker-earning-logic';
+import { localDayKey, StickerAlbumState } from './daily-rewards-logic';
+import {
+  activeCollections,
+  addSticker,
+  awardForPlay,
+  isInWindow,
+  milestonesReached,
+  pickDailySticker,
+  pickHolidaySticker,
+  RandomSource,
+} from './sticker-earning-logic';
 
 function sticker(id: string, rarity: StickerDefinition['rarity'], collection = 'core'): StickerDefinition {
   return { id, emoji: '🐝', name: id, rarity, collection, caption: id };
@@ -184,10 +193,40 @@ describe('awardForPlay', () => {
 
 describe('real catalog and tuning', () => {
   it('has 50 core stickers: 30 common, 14 rare, 6 milestone', () => {
-    const count = (rarity: string) => STICKER_CATALOG.filter((s) => s.rarity === rarity).length;
-    assert.equal(STICKER_CATALOG.length, 50);
+    const core = STICKER_CATALOG.filter((s) => s.collection === 'core');
+    const count = (rarity: string) => core.filter((s) => s.rarity === rarity).length;
+    assert.equal(core.length, 50);
     assert.deepEqual([count('common'), count('rare'), count('milestone')], [30, 14, 6]);
-    assert.ok(STICKER_CATALOG.every((s) => s.collection === 'core'));
+  });
+
+  it('has 5 holiday collections of 4 stickers (3 common, 1 rare), 20 in all, and no strays', () => {
+    const holidays = STICKER_COLLECTIONS.filter((c) => c.window);
+    assert.deepEqual(holidays.map((c) => c.id), ['new-year', 'valentines', 'spring', 'halloween', 'winter']);
+    for (const holiday of holidays) {
+      const stickers = STICKER_CATALOG.filter((s) => s.collection === holiday.id);
+      assert.deepEqual(stickers.map((s) => s.rarity).sort(), ['common', 'common', 'common', 'rare'], holiday.id);
+    }
+    const listed = new Set(STICKER_COLLECTIONS.map((c) => c.id));
+    assert.ok(STICKER_CATALOG.every((s) => listed.has(s.collection)));
+    assert.equal(STICKER_CATALOG.length, 70);
+  });
+
+  it('gives every holiday a valid MM-DD window, and no two holidays overlap', () => {
+    const valid = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+    const holidays = STICKER_COLLECTIONS.filter((c) => c.window);
+    for (const holiday of holidays) {
+      assert.match(holiday.window!.start, valid, holiday.id);
+      assert.match(holiday.window!.end, valid, holiday.id);
+    }
+    // Walk a leap year: at most one holiday is on each day.
+    for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86_400_000) {
+      const day = new Date(t).toISOString().slice(0, 10);
+      assert.ok(activeCollections(day).length <= 1, day);
+    }
+  });
+
+  it('uses no emoji twice across the whole catalog', () => {
+    assert.equal(new Set(STICKER_CATALOG.map((s) => s.emoji)).size, STICKER_CATALOG.length);
   });
 
   it('has unique ids and every sticker has a name, caption and emoji', () => {
@@ -220,5 +259,111 @@ describe('real catalog and tuning', () => {
       MILESTONE_STICKERS.map((m) => m.days),
       [3, 7, 14, 30, 60, 100],
     );
+  });
+});
+
+const HOLIDAY_SET: StickerCollection[] = [
+  { id: 'core', name: 'Core' },
+  { id: 'holiday', name: 'Holiday', window: { start: '10-17', end: '10-31' } },
+];
+
+describe('isInWindow', () => {
+  const october = { start: '10-17', end: '10-31' };
+  const newYear = { start: '12-31', end: '01-07' };
+
+  it('includes both ends of an ordinary window and nothing either side', () => {
+    assert.equal(isInWindow(october, '2026-10-16'), false);
+    assert.equal(isInWindow(october, '2026-10-17'), true);
+    assert.equal(isInWindow(october, '2026-10-31'), true);
+    assert.equal(isInWindow(october, '2026-11-01'), false);
+  });
+
+  it('handles a window that crosses New Year: 31 Dec and 1 Jan are both in', () => {
+    assert.equal(isInWindow(newYear, '2026-12-30'), false);
+    assert.equal(isInWindow(newYear, '2026-12-31'), true);
+    assert.equal(isInWindow(newYear, '2027-01-01'), true);
+    assert.equal(isInWindow(newYear, '2027-01-07'), true);
+    assert.equal(isInWindow(newYear, '2027-01-08'), false);
+    assert.equal(isInWindow(newYear, '2027-06-15'), false);
+  });
+});
+
+describe('activeCollections', () => {
+  it('lists only holidays whose window includes today, never the always-open core', () => {
+    assert.deepEqual(activeCollections('2026-10-31').map((c) => c.id), ['halloween']);
+    assert.deepEqual(activeCollections('2026-12-31').map((c) => c.id), ['new-year']);
+    assert.deepEqual(activeCollections('2027-01-01').map((c) => c.id), ['new-year']);
+    assert.deepEqual(activeCollections('2026-12-04').map((c) => c.id), ['winter']);
+    assert.deepEqual(activeCollections('2026-07-01'), []);
+  });
+
+  it('uses the local day key it is given, so 9pm on 31 Oct still counts as Halloween', () => {
+    // The store passes localDayKey(now). 9pm local time on 31 Oct must key as 31 Oct, even where UTC
+    // has already moved on to 1 Nov (e.g. any zone west of UTC).
+    const ninePmLocal = new Date(2026, 9, 31, 21, 0, 0).getTime();
+    assert.deepEqual(activeCollections(localDayKey(ninePmLocal)).map((c) => c.id), ['halloween']);
+  });
+});
+
+describe('pickHolidaySticker', () => {
+  const catalog = [...SMALL, sticker('h2', 'rare', 'holiday'), sticker('hm', 'milestone', 'holiday')];
+
+  it('picks an unearned sticker from the holiday that is on', () => {
+    assert.equal(pickHolidaySticker(catalog, EMPTY, '2026-10-20', fixed(0), HOLIDAY_SET), 'h1');
+    assert.equal(pickHolidaySticker(catalog, albumOf('h1'), '2026-10-20', fixed(0), HOLIDAY_SET), 'h2');
+  });
+
+  it('uses the same rarity weights as the core draw, so the holiday rare is rarer', () => {
+    // Weights are common-first; a low roll lands on common, a roll past the common share on rare.
+    const commonShare = DAILY_RARITY_WEIGHTS.common / (DAILY_RARITY_WEIGHTS.common + DAILY_RARITY_WEIGHTS.rare);
+    assert.equal(pickHolidaySticker(catalog, EMPTY, '2026-10-20', fixed(commonShare - 0.01), HOLIDAY_SET), 'h1');
+    assert.equal(pickHolidaySticker(catalog, EMPTY, '2026-10-20', fixed(commonShare + 0.01), HOLIDAY_SET), 'h2');
+  });
+
+  it('is null outside the window, and once every holiday sticker is earned (no duplicates)', () => {
+    assert.equal(pickHolidaySticker(catalog, EMPTY, '2026-11-01', fixed(0), HOLIDAY_SET), null);
+    assert.equal(pickHolidaySticker(catalog, albumOf('h1', 'h2'), '2026-10-20', fixed(0), HOLIDAY_SET), null);
+  });
+});
+
+describe('awardForPlay with holidays', () => {
+  const catalog = [...SMALL, sticker('h2', 'rare', 'holiday')];
+
+  it('gives a holiday sticker first during its window', () => {
+    const album = awardForPlay(catalog, EMPTY, { current: 1 }, '2026-10-20', fixed(0), HOLIDAY_SET);
+    assert.deepEqual(Object.keys(album.earned), ['h1']);
+  });
+
+  it('falls back to the core draw once all of that holiday is earned', () => {
+    const album = awardForPlay(catalog, albumOf('h1', 'h2'), { current: 1 }, '2026-10-20', fixed(0), HOLIDAY_SET);
+    assert.ok(album.earned.c1);
+  });
+
+  it('never gives a holiday sticker outside its window', () => {
+    for (let i = 0; i < 20; i++) {
+      const album = awardForPlay(catalog, EMPTY, { current: 1 }, '2026-11-05', Math.random, HOLIDAY_SET);
+      assert.ok(!album.earned.h1 && !album.earned.h2);
+    }
+  });
+
+  it('still adds milestones on top of a holiday sticker', () => {
+    const album = awardForPlay(STICKER_CATALOG, EMPTY, { current: MILESTONE_STICKERS[0].days }, '2026-10-31', fixed(0));
+    const halloween = STICKER_CATALOG.find((s) => s.collection === 'halloween')!;
+    assert.ok(album.earned[halloween.id]);
+    assert.ok(album.earned[MILESTONE_STICKERS[0].stickerId]);
+  });
+
+  it('keeps earned holiday stickers after the window closes', () => {
+    const after = awardForPlay(catalog, albumOf('h1'), { current: 1 }, '2026-11-05', fixed(0), HOLIDAY_SET);
+    assert.ok(after.earned.h1);
+  });
+
+  it('picks up a brand-new holiday from data alone (no code changes)', () => {
+    const birthday: StickerCollection = { id: 'bee-day', name: 'Bee Day', window: { start: '05-20', end: '05-20' } };
+    const withBirthday = [...STICKER_CATALOG, sticker('party-bee', 'common', 'bee-day')];
+    const collections = [...STICKER_COLLECTIONS, birthday];
+    assert.deepEqual(activeCollections('2027-05-20', collections).map((c) => c.id), ['bee-day']);
+    const album = awardForPlay(withBirthday, EMPTY, { current: 1 }, '2027-05-20', fixed(0), collections);
+    assert.deepEqual(Object.keys(album.earned), ['party-bee']);
   });
 });

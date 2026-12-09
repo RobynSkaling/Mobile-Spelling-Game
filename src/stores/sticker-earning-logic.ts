@@ -4,7 +4,7 @@
  * passed in so tests are repeatable.
  */
 
-import { StickerDefinition } from '@/data/rewards/sticker-catalog';
+import { HolidayWindow, STICKER_COLLECTIONS, StickerCollection, StickerDefinition } from '@/data/rewards/sticker-catalog';
 import { DAILY_RARITY_WEIGHTS, DAILY_STICKER_COLLECTION, MILESTONE_STICKERS } from '@/data/rewards/sticker-tuning';
 import { DayKey, StickerAlbumState, StickerId } from './daily-rewards-logic';
 
@@ -36,14 +36,23 @@ export function pickDailySticker(
   if (unearned.length === 0) {
     return pool.length === 0 ? null : pickOne(pool, random).id;
   }
+  return pickWeighted(unearned, weights, random).id;
+}
 
+/** One of `unearned` (never empty), rarity chosen by `weights` first; a rarity with nothing left is
+ *  skipped. Shared by the core and holiday draws so "rare" means the same thing in both. */
+function pickWeighted(
+  unearned: StickerDefinition[],
+  weights: Record<DailyRarity, number>,
+  random: RandomSource,
+): StickerDefinition {
   const rarities = (Object.keys(weights) as DailyRarity[]).filter(
     (rarity) => weights[rarity] > 0 && unearned.some((sticker) => sticker.rarity === rarity),
   );
   // Only unweighted rarities are left (the weights were edited): fall back to anything unearned.
   const chosen = rarities.length === 0 ? null : pickRarity(rarities, weights, random);
   const candidates = chosen === null ? unearned : unearned.filter((sticker) => sticker.rarity === chosen);
-  return pickOne(candidates, random).id;
+  return pickOne(candidates, random);
 }
 
 function pickRarity(rarities: DailyRarity[], weights: Record<DailyRarity, number>, random: RandomSource): DailyRarity {
@@ -56,6 +65,45 @@ function pickRarity(rarities: DailyRarity[], weights: Record<DailyRarity, number
     }
   }
   return rarities[rarities.length - 1];
+}
+
+/** The 'MM-DD' part of a day key ('2026-10-31' -> '10-31'). */
+export function monthDay(day: DayKey): string {
+  return day.slice(5, 10);
+}
+
+/** Whether `day` falls inside a yearly window, inclusive. A window whose start is later in the year
+ *  than its end crosses New Year: '12-31'..'01-07' covers 31 Dec and 1-7 Jan. 'MM-DD' strings
+ *  compare correctly as plain text. */
+export function isInWindow(window: HolidayWindow, day: DayKey): boolean {
+  const md = monthDay(day);
+  return window.start <= window.end ? md >= window.start && md <= window.end : md >= window.start || md <= window.end;
+}
+
+/** The holiday collections whose window includes `today` (Epic 35), in collection order. Collections
+ *  without a window (the core set) are always open and are not listed here. */
+export function activeCollections(today: DayKey, collections: StickerCollection[] = STICKER_COLLECTIONS): StickerCollection[] {
+  return collections.filter((collection) => collection.window !== undefined && isInWindow(collection.window, today));
+}
+
+/**
+ * During a holiday window, the day's sticker is one of that holiday's stickers the child doesn't have
+ * yet, with the same rarity weights as the core draw (so a holiday's rare is rarer). Null when no holiday is on, or the child already has all of them (the day then
+ * falls back to the core draw). Holiday stickers are never handed out as duplicates.
+ */
+export function pickHolidaySticker(
+  catalog: StickerDefinition[],
+  album: StickerAlbumState,
+  today: DayKey,
+  random: RandomSource,
+  collections: StickerCollection[] = STICKER_COLLECTIONS,
+  weights: Record<DailyRarity, number> = DAILY_RARITY_WEIGHTS,
+): StickerId | null {
+  const active = new Set(activeCollections(today, collections).map((collection) => collection.id));
+  const unearned = catalog.filter(
+    (sticker) => active.has(sticker.collection) && sticker.rarity !== 'milestone' && !album.earned[sticker.id],
+  );
+  return unearned.length === 0 ? null : pickWeighted(unearned, weights, random).id;
 }
 
 /**
@@ -87,16 +135,18 @@ export function addSticker(album: StickerAlbumState, id: StickerId, today: DayKe
   };
 }
 
-/** Everything earned for a qualifying day: the day's sticker, then any milestones the streak has now
- *  reached. `streak` is the streak AFTER today's play. */
+/** Everything earned for a qualifying day: the day's sticker (an unearned holiday sticker if a holiday
+ *  is on, otherwise the core draw), then any milestones the streak has now reached. `streak` is the
+ *  streak AFTER today's play. */
 export function awardForPlay(
   catalog: StickerDefinition[],
   album: StickerAlbumState,
   streak: { current: number },
   today: DayKey,
   random: RandomSource,
+  collections: StickerCollection[] = STICKER_COLLECTIONS,
 ): StickerAlbumState {
-  const dailyId = pickDailySticker(catalog, album, random);
+  const dailyId = pickHolidaySticker(catalog, album, today, random, collections) ?? pickDailySticker(catalog, album, random);
   let next = dailyId ? addSticker(album, dailyId, today) : album;
   for (const id of milestonesReached(streak, next)) {
     next = addSticker(next, id, today);

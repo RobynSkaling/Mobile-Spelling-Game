@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–34 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–35 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,11 +94,11 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–34 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–35 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Rewards content:** 20 holiday stickers as new collections (Epic 35).
-- **Purchases:** parent purchases and unlocks through the app stores (Epic 36).
-- **Music:** wire in the Suno soundtrack and add a parent music switch (Epic 41, waiting on tracks).
+- **Rewards:** a celebration when a sticker is earned (Epic 43), then weekly special stickers (Epic 44, scope to confirm).
+- **Purchases:** a one-time family unlock through the app stores (Epic 36).
+- **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 41, waiting on the MP3s), then sound effects (Epic 42).
 
 Each epic carries **acceptance criteria** (what "done" means to product) as well as tasks, so engineering and QA share one definition of done.
 
@@ -111,15 +111,20 @@ These shape several epics, so they are stated once here rather than buried:
 3. **The app never collects or stores card details.** "The parent has the payment information" is met by having all purchases go through the Apple App Store / Google Play, made from behind the parent gate. The store holds the payment method; the app only records what has been unlocked. Kids' apps must use store in-app purchase for digital content, and Apple's Kids Category requires a parental gate in front of purchases.
 4. **Age is stored as birth month + birth year, not a full date of birth.** That's enough to work out age (Epic 33) and keeps the child data we hold to a minimum.
 5. **"Grace period" means the longest gap a child can miss and keep their streak, and it resets each time they play.** Ages 5 and under: up to 14 missed days in a row. Ages 6+: up to 7. This **replaces** Epic 25's placeholder rule (one grace day per streak, never refilled). A 2-week allowance that could only be used once per streak would surprise parents. See Epic 33.
+6. **Launch model: a one-time unlock for the whole family** (product owner, 2026-12-08). No subscription or packs at launch. Still to decide before Epic 36 starts: what's free and what's paid (see Epic 36).
+7. **Stickers (product owner, 2026-12-08):** holiday stickers can't be earned after their window closes; the core set is "The Buzz Bunch"; sticker pacing (80/20 common/rare, milestones at 3, 7, 14, 30, 60 and 100 days, 5 mystery slots) is approved. Holidays for other countries (by region, time zone or public holidays) come after release as content updates.
+8. **Audio (product owner, 2026-12-08):** the Final Test stays silent. Sound effects get their own epic (Epic 42).
 
 ### Sequencing
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–34, 37–40 | — | Done. See work-log.md |
-| 1 | **35 — Holiday sticker collections** | 34 (done) | Next. Content task: 20 names and captions for product review |
-| 2 | 36 — Parent purchases & unlocks | 30 (done) | **Blocked on a product decision:** what is sold (see epic) |
-| — | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (a few days). Prompts in music-soundtrack-design.md |
+| ✅ | 27–35, 37–40 | — | Done. See work-log.md |
+| 1 | **43 — Sticker earned celebration** | 34, 35 (done) | Next. No blockers. Silent until Epic 42 adds a sound |
+| 2 | 36 — Parent purchases & unlocks | 30 (done) | Launch model decided (one-time family unlock). **Needs:** what's free vs paid. Needs a development build |
+| 3 | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (downloading from Suno). Prompts in music-soundtrack-design.md |
+| 4 | 42 — Sound effects | 41, sound files | **Blocked: needs the sound files** |
+| 5 | 44 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
 
 ---
 
@@ -128,53 +133,6 @@ These shape several epics, so they are stated once here rather than buried:
 The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37–40 are all done (Bee Line touch, Exit crash and navigation, child setup, word lists and Instructions polish). They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 35 — Holiday Sticker Collections (20 Stickers, Easy to Extend)
-
-#### Objective
-
-Add **20 holiday-themed stickers** that can be earned only during each holiday's window, using Epic 34's collections so future holidays are a data-only addition.
-
-#### User Story
-
-As a child, I want special stickers that only show up around holidays, so playing on Halloween or Valentine's Day feels extra exciting.
-
-#### Acceptance Criteria
-
-- **5 holiday collections × 4 stickers = 20** (proposed set, regional review below):
-
-  | Collection | Earn window (local date, inclusive) |
-  |---|---|
-  | New Year | 31 Dec – 7 Jan (crosses the year boundary) |
-  | Valentine's | 7 – 14 Feb |
-  | Spring (Easter-time) | 20 Mar – 30 Apr |
-  | Halloween | 17 – 31 Oct |
-  | Winter Holidays | 1 – 30 Dec |
-
-  "Spring" has a fixed window, so the app doesn't need to calculate Easter's moving date.
-- **Earning:** during a holiday window, the day's sticker comes from that holiday's unearned stickers first. Once all 4 are earned, it falls back to the core collection. Milestones still apply.
-- **Outside the window:** that holiday's section shows its silhouettes with a friendly "Comes back in October!" note. Holiday stickers already earned are kept forever.
-- **A window that crosses the year** (New Year) works correctly, and a unit test covers 31 Dec and 1 Jan.
-- **Adding a new holiday** (e.g. a birthday sticker or a regional festival) means adding one collection entry with its window and stickers. No code changes, and a test proves it.
-- Windows use the device's local date (the same `localDayKey` as streaks), so a child playing at 9pm on 31 Oct still gets Halloween.
-
-#### Tasks
-
-- Add an optional `window: { start: 'MM-DD', end: 'MM-DD' }` to the collection data, plus a pure, unit-tested `activeCollections(today)`.
-- Write the 20 holiday names, captions, and emojis.
-- Extend `pickDailySticker` to prefer active holiday collections.
-- Album: holiday sections and the "comes back in…" note.
-
-#### Open Questions
-
-- **Regional and cultural fit:** the proposed holidays fit the UK/US/Canada/Australia. Product should confirm the target markets, and whether to add e.g. Diwali or Lunar New Year (data-only once this epic exists).
-- Should a child who missed a holiday be able to earn its stickers later? **Recommendation:** no. Waiting for next year is part of the charm.
-
-#### Depends On
-
-Epic 34.
 
 ---
 
@@ -205,10 +163,10 @@ As a parent, I want to buy the full app from the parent area using my App Store 
 - A purchase / restore screen in the parent area.
 - Store-console setup (products, pricing, tax and agreements) — an owner task outside the codebase.
 
-#### Open Questions (blocking)
+#### Open Questions
 
-- **What is sold?** Spec Section 10 lists: a one-time full-app purchase, word-list expansion packs, or a family subscription. **Product must pick the launch model before this epic starts.** Recommendation for Phase 3: a one-time "full app" unlock, with packs or a subscription in Phase 4.
-- Which content is free vs. paid (e.g. Bee Line, holiday collections, extra word lists)?
+- ~~**What is sold?**~~ **Decided (product owner, 2026-12-08): a one-time unlock for the whole family.** No subscription or packs at launch; they can come later.
+- **Still blocking: which content is free vs. paid?** For example Bee Line, the harder modes, holiday stickers, extra word lists. **Recommendation:** free = Honey Pot Flick in every mode, the built-in starter lists, custom word lists, streaks and the core stickers; paid = Bee Line, the Final Test and holiday stickers. Product to confirm before this epic starts.
 
 #### Depends On
 
@@ -253,8 +211,8 @@ Give the game its soundtrack. Four instrumental tracks are being made in Suno fr
 
 #### Open Questions
 
-- Should the Final Test have its own calmer track, or stay silent so it feels like a real test? **Recommendation:** silent for now. It's a "serious challenge" and children concentrate better without music.
-- Sound effects (letter collected "pop", mistake "oops") could also come from Suno. **Recommendation:** a separate small epic once these tracks land, since `SOUND_EFFECTS` is also wired and waiting.
+- ~~Should the Final Test have its own track?~~ **Decided (product owner, 2026-12-08): the Final Test stays silent.**
+- ~~Sound effects?~~ **Decided (2026-12-08): yes, as their own epic (Epic 42)**, so the music isn't held up waiting for effect files.
 
 #### Depends On
 
@@ -262,7 +220,107 @@ The product owner's four MP3s (blocking). Epic 31's per-child settings (done).
 
 ---
 
+### Epic 42 — Sound Effects
+
+**Blocked: needs the sound files.** Start after Epic 41, which builds the audio settings and the "keep speech clear" rules this reuses.
+
+#### Objective
+
+Fill the silent `SOUND_EFFECTS` registry so the games feel alive: a pop when a letter is collected, a friendly "oops" for a mistake, a cheer when a word is done, and a sparkle when a sticker is earned.
+
+#### User Story
+
+As a child, I want fun little sounds when I catch a letter or finish a word, so the game feels like a cartoon.
+
+#### Acceptance Criteria
+
+- **Cues registered** in `sound-effects-service.ts`. The 3 Bee Line cues are already wired (`bee-line-wrong-order`, `bee-line-wrong-letter`, `bee-line-timeout`). Add and wire: letter collected (both games), wrong letter (Honey Pot Flick), word complete, and sticker earned (Epic 43's celebration).
+- **Silly, never punishing:** mistake sounds are a soft "boing" or "oops", never a buzzer.
+- **Short and small:** each effect is under about 1 second and under about 50 KB.
+- **Speech stays clear:** an effect never plays over the spoken word, or it is quiet enough not to mask it (check on a phone).
+- **Parent control:** a "Sound effects" on/off switch per child next to Epic 41's "Music" switch, default on. A stored-shape change bumps `schemaVersion` with a migration and test.
+- The cue-choice logic is pure and tested.
+- **Phone check:** the product owner hears each effect on a phone speaker.
+
+#### Tasks
+
+- Source the files. Suno is built for songs, so short effects may be easier from a royalty-free effects library or a short Suno clip trimmed down. Trim, re-encode and register them.
+- Wire the new cues into both game screens and the sticker celebration.
+- Add the parent switch and migration.
+
+#### Open Questions
+
+- One switch for music and effects together, or two? **Recommendation:** two, since some parents want quiet music but keep the feedback sounds.
+
+#### Depends On
+
+Epic 41 (audio settings); the sound files.
+
+---
+
+### Epic 43 — Sticker Earned Celebration
+
+#### Objective
+
+Make earning a sticker feel like an event. Today a new sticker just appears in the album. Requested by the product owner on 2026-12-08: the sticker spins, grows big, then flies into the album.
+
+#### User Story
+
+As a child, when I earn a sticker I want to see it pop up, spin and zoom into my sticker book, so I know I got something special.
+
+#### Acceptance Criteria
+
+- After the first completed play of the day (the moment a sticker is earned today), a **celebration** shows over the game's end screen: the new sticker appears small, **spins and grows big** in the middle of the screen with its name and caption, then **shrinks and flies into the Sticker Album button**.
+- **Several at once** (a daily sticker plus milestones, or the long-streak catch-up) play one after another, with the milestone ones extra sparkly. No more than about 2 seconds each.
+- **A holiday sticker** says which holiday it's from ("A Halloween sticker!").
+- **A duplicate** shows the "×2" badge growing on.
+- **Tap to skip:** a tap finishes the animation straight away; it never blocks the child.
+- **Reduced motion:** if the device asks for reduced motion, the sticker fades in and out with no spin or fly.
+- **Album hints:** a newly earned sticker has a small "New!" marker in the album until the album is opened; milestone mystery slots say which streak day unlocks them ("7-day streak").
+- Which stickers are new is worked out by a pure, tested function (comparing the album before and after the play).
+- **Sound:** plays the `sticker-earned` cue, which stays silent until Epic 42 adds the file.
+- **Phone check:** the product owner checks the animation feels smooth on a phone.
+
+#### Tasks
+
+- Pure `newlyEarned(before, after)` helper with tests.
+- A celebration overlay component (`react-native-reanimated`, which the character animations already use).
+- Hook it to the moment the day's sticker is awarded; "New!" markers; milestone day hints.
+
+#### Depends On
+
+Epics 34 and 35 (done).
+
+---
+
+### Epic 44 — Weekly Special Stickers (52 a Year)
+
+**Scope to confirm with the product owner before starting.**
+
+#### Objective
+
+The product owner's idea (2026-12-08): one special sticker each week of the year, so there are at least 52 to find, and a reason to play every week.
+
+#### Acceptance Criteria (draft)
+
+- 52 "sticker of the week" stickers, each earnable only during its own week, like holiday stickers. A child who misses a week waits until next year.
+- Built as data on Epic 35's window framework (a collection, or 52 one-week windows), with no new code paths if possible.
+- The album shows this week's sticker, and the rest stay mystery slots.
+
+#### Open Questions
+
+- **Before or after release?** **Recommendation:** after release, as a content update. It's 52 names, captions and (later) artworks.
+- **Holiday weeks:** during a holiday, does the child get the holiday sticker, the weekly one, or both? **Recommendation:** both are possible, but the weekly sticker counts as the day's sticker only once per week, so normal days still give core stickers. Today a test checks that no two windows overlap; this would need a rule for weekly windows.
+- **How is a "week" counted** (Monday to Sunday, local date)?
+
+#### Depends On
+
+Epic 35 (done), Epic 43 (the celebration makes a weekly sticker land).
+
+---
+
 ### Deferred / Not Broken Down Yet
 
 - **Cloud parent sign-in and family sync** (email login, the same family on several devices, data surviving a reinstall). Conflicts with the offline-first architecture and needs a backend plus child-privacy compliance work. A deliberate product/architecture decision, not a quiet add-on. Restore Purchases (Epic 36) already covers paid content surviving a reinstall; progress and stickers would not.
+- **Holidays for other countries** (product owner, 2026-12-08: after release, as upgrades). Pick holidays by the device's region, time zone or public holidays, e.g. Diwali, Lunar New Year, Thanksgiving, national days. Epic 35 made a new holiday a data-only change; choosing which ones apply to a family is the new part.
 - **Other Phase 3 gaps from Section 2** still to be broken down: custom word-list import/upload, deeper mastery tracking ("words mastered"), and an expanded word-list library and themes.

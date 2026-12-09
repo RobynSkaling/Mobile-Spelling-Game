@@ -6,8 +6,17 @@ import { Character } from '@/shared/ui/Character';
 import { Hexagon } from '@/shared/ui/Hexagon';
 import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-catalog';
 import { MYSTERY_PREVIEW_COUNT } from '@/data/rewards/sticker-tuning';
+import { localDayKey } from '@/stores/daily-rewards-logic';
 import { useDailyRewardsStore } from '@/stores/daily-rewards-store';
-import { AlbumSection, AlbumSlot, buildAlbumSections, visibleSlots } from '../logic/sticker-album';
+import {
+  AlbumSection,
+  AlbumSlot,
+  buildAlbumSections,
+  CollectionStatus,
+  collectionStatus,
+  orderSectionsForToday,
+  visibleSlots,
+} from '../logic/sticker-album';
 import { getStreakBanner } from '../logic/streak-display';
 import { useStreakStatus } from '../hooks/useStreakStatus';
 
@@ -42,10 +51,17 @@ type StickerAlbumScreenProps = {
 export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScreenProps) {
   const earned = useDailyRewardsStore((state) => state.album.earned);
   const { status, current } = useStreakStatus();
-  const [selected, setSelected] = useState<AlbumSlot | null>(null);
+  const [selected, setSelected] = useState<{ slot: AlbumSlot; status: CollectionStatus } | null>(null);
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
 
-  const sections = useMemo(() => buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, earned), [earned]);
+  // Today's local day, re-read each time the album opens, so the holiday notes are right even if the
+  // app was left open overnight. The same localDayKey streaks use.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const today = useMemo(() => localDayKey(Date.now()), [visible]);
+  const sections = useMemo(
+    () => orderSectionsForToday(buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, earned), today),
+    [earned, today],
+  );
   const banner = getStreakBanner(status, current);
   const resting = status === 'resting';
 
@@ -94,6 +110,7 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
               <CollectionSection
                 key={id}
                 section={section}
+                status={collectionStatus(section.collection, today)}
                 expanded={expanded}
                 onToggle={() => setExpandedIds((ids) => (expanded ? ids.filter((x) => x !== id) : [...ids, id]))}
                 onSelect={setSelected}
@@ -114,7 +131,7 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
           </Pressable>
         </ScrollView>
 
-        {selected ? <CaptionPopup slot={selected} onDismiss={() => setSelected(null)} /> : null}
+        {selected ? <CaptionPopup slot={selected.slot} status={selected.status} onDismiss={() => setSelected(null)} /> : null}
       </View>
     </Modal>
   );
@@ -122,14 +139,15 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
 
 type CollectionSectionProps = {
   section: AlbumSection;
+  status: CollectionStatus;
   expanded: boolean;
   onToggle: () => void;
-  onSelect: (slot: AlbumSlot) => void;
+  onSelect: (selection: { slot: AlbumSlot; status: CollectionStatus }) => void;
 };
 
 /** One collection: its own "N of M collected" count and grid. When most of it is still unfound the
  *  grid shows a few mystery slots and a button to reveal the rest, so the first look isn't a grey wall. */
-function CollectionSection({ section, expanded, onToggle, onSelect }: CollectionSectionProps) {
+function CollectionSection({ section, status, expanded, onToggle, onSelect }: CollectionSectionProps) {
   const { slots, hiddenCount } = visibleSlots(section, expanded, MYSTERY_PREVIEW_COUNT);
   const canCollapse = expanded && section.total - section.collected > MYSTERY_PREVIEW_COUNT;
   const id = section.collection.id;
@@ -142,10 +160,21 @@ function CollectionSection({ section, expanded, onToggle, onSelect }: Collection
       <Text testID={`sticker-section-count-${id}`} style={styles.collectedLabel}>
         {section.collected} of {section.total} collected
       </Text>
+      {status.kind !== 'always' ? (
+        <View
+          testID={`sticker-section-note-${id}`}
+          style={[styles.holidayNote, status.kind === 'here' ? styles.holidayNoteHere : styles.holidayNoteAway]}
+        >
+          <Text style={styles.holidayNoteText}>
+            {status.kind === 'here' ? '🎉 ' : '🗓️ '}
+            {status.note}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={styles.grid}>
         {slots.map((slot) => (
-          <StickerSlot key={slot.sticker.id} slot={slot} onPress={() => onSelect(slot)} />
+          <StickerSlot key={slot.sticker.id} slot={slot} onPress={() => onSelect({ slot, status })} />
         ))}
       </View>
 
@@ -232,8 +261,14 @@ function MilestoneFrame({ shimmer }: { shimmer: boolean }) {
   );
 }
 
-function CaptionPopup({ slot, onDismiss }: { slot: AlbumSlot; onDismiss: () => void }) {
+function CaptionPopup({ slot, status, onDismiss }: { slot: AlbumSlot; status: CollectionStatus; onDismiss: () => void }) {
   const { sticker, earned } = slot;
+  const mysteryHint =
+    status.kind === 'away'
+      ? `${status.note} Play then to find out who's hiding here.`
+      : status.kind === 'here'
+        ? "A holiday sticker! Play each day of the holiday to find out who's hiding here."
+        : "Keep playing each day to find out who's hiding here.";
 
   return (
     <Pressable testID="sticker-caption-popup" style={styles.popupBackdrop} onPress={onDismiss} accessibilityLabel="Close">
@@ -241,7 +276,7 @@ function CaptionPopup({ slot, onDismiss }: { slot: AlbumSlot; onDismiss: () => v
         <Text style={styles.popupGlyph}>{earned ? sticker.emoji : '🐝'}</Text>
         <Text style={styles.popupName}>{earned ? `${sticker.name}!` : 'Mystery sticker!'}</Text>
         <Text style={styles.popupCaption}>
-          {earned ? sticker.caption : "Keep playing each day to find out who's hiding here."}
+          {earned ? sticker.caption : mysteryHint}
         </Text>
         <Text style={styles.popupHint}>Tap anywhere to close</Text>
       </View>
@@ -344,6 +379,25 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: theme.spacing.sm,
+  },
+  holidayNote: {
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+  },
+  holidayNoteHere: {
+    backgroundColor: theme.colors.gold,
+  },
+  holidayNoteAway: {
+    backgroundColor: theme.colors.surface,
+  },
+  holidayNoteText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: theme.colors.text,
   },
   moreButton: {
     minHeight: 48,

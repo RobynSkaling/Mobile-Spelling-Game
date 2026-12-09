@@ -6,8 +6,8 @@
  */
 import { StickerId } from '@/stores/daily-rewards-logic';
 
-/** The daily sticker is drawn from this collection only. Holiday collections (Epic 35) are earned
- *  some other way, so adding one never changes what a normal day hands out. */
+/** The everyday draw uses this collection only. Holiday collections (Epic 35) are handed out first
+ *  inside their own window (see `window` in sticker-catalog.ts), so they never change a normal day. */
 export const DAILY_STICKER_COLLECTION = 'core';
 
 /** Relative weights for the daily draw. They don't need to add up to 100; a rarity with nothing left
