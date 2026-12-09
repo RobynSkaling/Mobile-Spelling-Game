@@ -84,7 +84,7 @@ Focus: turn the product into a sustainable family app.
 
 ## Completed Work
 
-Epics 1–35 and 37–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
+Epics 1–40 are done. Their specs and implementation notes are in [work-log.md](./work-log.md); anything they left unfinished is in [tech-debt.md](./tech-debt.md).
 
 When an epic is finished, move it out of this file the same way (see "Finishing an epic" in `CLAUDE.md`).
 
@@ -94,11 +94,11 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–35 and 37–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers, the one-time family unlock). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
 - **Rewards:** a celebration when a sticker is earned (Epic 43), then weekly special stickers (Epic 44, scope to confirm).
-- **Purchases:** a one-time family unlock through the app stores (Epic 36).
-- **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 41, waiting on the MP3s), then sound effects (Epic 42).
+- **Purchases:** built (Epic 36). Still owed by the product owner: the store products and a development build to try a real purchase.
+- **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 41, the MP3s are in), then sound effects (Epic 42).
 
 Each epic carries **acceptance criteria** (what "done" means to product) as well as tasks, so engineering and QA share one definition of done.
 
@@ -119,12 +119,11 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–35, 37–40 | — | Done. See work-log.md |
+| ✅ | 27–40 | — | Done. See work-log.md |
 | 1 | **43 — Sticker earned celebration** | 34, 35 (done) | Next. No blockers. Silent until Epic 42 adds a sound |
-| 2 | 36 — Parent purchases & unlocks | 30 (done) | Launch model decided (one-time family unlock). **Needs:** what's free vs paid. Needs a development build |
-| 3 | 41 — Music soundtrack & parent music switch | Suno tracks | **Blocked: waiting on the product owner's MP3s** (downloading from Suno). Prompts in music-soundtrack-design.md |
-| 4 | 42 — Sound effects | 41, sound files | **Blocked: needs the sound files** |
-| 5 | 44 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
+| 2 | 41 — Music soundtrack & parent music switch | Suno tracks (in) | Unblocked: 5 MP3s are in `src/assets/music/` (2026-12-08). Prompts in music-soundtrack-design.md |
+| 3 | 42 — Sound effects | 41, sound files | **Blocked: needs the sound files** |
+| 4 | 44 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
 
 ---
 
@@ -136,47 +135,9 @@ What worked well on the phone and needs no change: Honey Pot Flick plays well, w
 
 ---
 
-### Epic 36 — Parent Purchases and Unlocks (App Store / Google Play)
-
-#### Objective
-
-Let the parent buy the app's paid content safely, from behind the parent gate, using the app stores' in-app purchase. The purchase belongs to the family (the parent account), not to one child.
-
-#### User Story
-
-As a parent, I want to buy the full app from the parent area using my App Store / Google Play account, so my children get access without ever seeing a payment screen or my card details.
-
-#### Acceptance Criteria
-
-- Purchases are offered **only inside the parent area** (behind the PIN). No purchase prompt or upsell is ever shown on a child-facing screen.
-- Payment uses the store's own purchase sheet. **The app never asks for, sees, or stores card details**; the store account holds the payment method.
-- An unlock applies to the **whole family** (every child profile on the device).
-- **Restore Purchases** works on a reinstall or new device signed into the same store account.
-- Unlocks are saved on the device, so **paid content keeps working offline**. No purchase check ever blocks play.
-- Cancelled, failed, pending ("Ask to Buy"), and refunded purchases are handled with clear messages for the parent.
-- Meets App Store Kids Category and Google Play Families rules (parental gate before purchase; no ads).
-
-#### Tasks
-
-- A purchases module (e.g. `expo-iap` or RevenueCat). This needs an Expo **development build**, since in-app purchase doesn't run in Expo Go.
-- An unlocks store with an offline cache, plus restore.
-- A purchase / restore screen in the parent area.
-- Store-console setup (products, pricing, tax and agreements) — an owner task outside the codebase.
-
-#### Open Questions
-
-- ~~**What is sold?**~~ **Decided (product owner, 2026-12-08): a one-time unlock for the whole family.** No subscription or packs at launch; they can come later.
-- **Still blocking: which content is free vs. paid?** For example Bee Line, the harder modes, holiday stickers, extra word lists. **Recommendation:** free = Honey Pot Flick in every mode, the built-in starter lists, custom word lists, streaks and the core stickers; paid = Bee Line, the Final Test and holiday stickers. Product to confirm before this epic starts.
-
-#### Depends On
-
-Epic 30 (parent account and gate).
-
----
-
 ### Epic 41 — Music: Wire In the Soundtrack, Plus a Parent Music Switch
 
-**Blocked: waiting on the product owner's Suno tracks** (expected in a few days). Don't start until the MP3s are in `src/assets/music/`.
+**Unblocked (2026-12-08):** the product owner added 5 MP3s to `src/assets/music/`: `Honey-Pot-loop`, `Honey-Fuze-loop`, `Mama-Bear-victory-fanfare`, `Cheeky-Monkey-Menace` and `Silly-Goose-Villain`. Match them to the tracks below first (there are 5 files for 4 slots).
 
 #### Objective
 

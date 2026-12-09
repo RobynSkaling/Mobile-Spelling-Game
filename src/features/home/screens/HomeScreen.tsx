@@ -8,7 +8,9 @@ import { useWordListStore } from '@/stores/word-list-store';
 import { useGameModeStore } from '@/stores/game-mode-store';
 import { useGameSelectionStore } from '@/stores/game-selection-store';
 import { GAME_MODES, GAME_MODE_CONFIG } from '@/features/play/logic/game-modes';
-import { GAMES, GAME_CONFIG } from '@/features/play/logic/games';
+import { GAME_CONFIG } from '@/features/play/logic/games';
+import { useUnlocksStore } from '@/stores/unlocks-store';
+import { effectiveGame, isFeatureUnlocked, playableGames } from '@/stores/unlocks-logic';
 import { Character } from '@/shared/ui/Character';
 import { canExitApp } from '@/shared/lib/navigation/back-navigation';
 import { confirmExitApp, useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
@@ -24,6 +26,11 @@ export function HomeScreen() {
   const setMode = useGameModeStore((state) => state.setMode);
   const selectedGame = useGameSelectionStore((state) => state.selectedGame);
   const setSelectedGame = useGameSelectionStore((state) => state.setSelectedGame);
+  // Paid content (Epic 36) isn't shown to children until the family unlock: no locks, no prices.
+  const unlocks = useUnlocksStore((state) => state.unlocks);
+  const games = playableGames(unlocks);
+  const currentGame = effectiveGame(selectedGame, unlocks);
+  const finalTestOpen = isFeatureUnlocked(unlocks, 'final-test');
 
   // Coming back to Home always re-locks the parent area, so a child can't wander from Home into
   // Parent View on a PIN the parent entered earlier (Epic 30).
@@ -41,7 +48,7 @@ export function HomeScreen() {
       router.replace('/whos-playing');
       return;
     }
-    router.replace(selectedGame === 'bee-line' ? '/bee-line' : '/play');
+    router.replace(currentGame === 'bee-line' ? '/bee-line' : '/play');
   };
 
   // A family with no children yet (e.g. a deep link straight to /home) goes through setup first.
@@ -90,24 +97,29 @@ export function HomeScreen() {
         <Character characterId="mama-bear" size="medium" style={styles.characterBadge} />
         <Text style={styles.title}>Mama Bear's Spelling Bee</Text>
 
-        <Text style={styles.sectionLabel}>Choose your game</Text>
-        <View style={styles.pillRow}>
-          {GAMES.map((gameId) => {
-            const selected = gameId === selectedGame;
-            return (
-              <Pressable
-                key={gameId}
-                testID={`game-${gameId}`}
-                style={[styles.pillButton, selected && styles.gamePillSelected]}
-                onPress={() => setSelectedGame(gameId)}
-              >
-                <Text style={[styles.pillButtonText, selected && styles.pillButtonTextSelected]}>
-                  {GAME_CONFIG[gameId].label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* With only one game open (Bee Line locked, Epic 36) there's nothing to choose. */}
+        {games.length > 1 ? (
+          <>
+            <Text style={styles.sectionLabel}>Choose your game</Text>
+            <View style={styles.pillRow}>
+              {games.map((gameId) => {
+                const selected = gameId === currentGame;
+                return (
+                  <Pressable
+                    key={gameId}
+                    testID={`game-${gameId}`}
+                    style={[styles.pillButton, selected && styles.gamePillSelected]}
+                    onPress={() => setSelectedGame(gameId)}
+                  >
+                    <Text style={[styles.pillButtonText, selected && styles.pillButtonTextSelected]}>
+                      {GAME_CONFIG[gameId].label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
 
         <Text style={styles.sectionLabel}>Choose your challenge</Text>
         <View style={styles.pillRow}>
@@ -136,16 +148,18 @@ export function HomeScreen() {
         {selectedList ? <Text style={styles.selectedListLabel}>Playing: {selectedList.name}</Text> : null}
 
         <View style={styles.secondaryRow}>
-          <Pressable
-            testID="final-test-button"
-            accessibilityRole="button"
-            accessibilityLabel="Final Test"
-            style={[styles.secondaryButton, styles.finalTestButton]}
-            onPress={() => router.replace('/final-test')}
-          >
-            <Text style={styles.secondaryEmoji}>🎓</Text>
-            <Text style={styles.secondaryLabel}>Final Test</Text>
-          </Pressable>
+          {finalTestOpen ? (
+            <Pressable
+              testID="final-test-button"
+              accessibilityRole="button"
+              accessibilityLabel="Final Test"
+              style={[styles.secondaryButton, styles.finalTestButton]}
+              onPress={() => router.replace('/final-test')}
+            >
+              <Text style={styles.secondaryEmoji}>🎓</Text>
+              <Text style={styles.secondaryLabel}>Final Test</Text>
+            </Pressable>
+          ) : null}
 
           <StickerAlbumButton onPress={() => setAlbumOpen(true)} />
         </View>

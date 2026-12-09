@@ -7,6 +7,8 @@ import { useHardwareBack } from '@/shared/lib/navigation/useHardwareBack';
 import { useFamilyStore } from '@/stores/family-store';
 import { RequireParent } from '@/features/family/components/RequireParent';
 import { useWordListStore } from '@/stores/word-list-store';
+import { useUnlocksStore } from '@/stores/unlocks-store';
+import { shownCollections } from '@/stores/sticker-earning-logic';
 import { localDayKey } from '@/stores/daily-rewards-logic';
 import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-catalog';
 import { ChildSwitcher } from '../components/ChildSwitcher';
@@ -50,6 +52,7 @@ function ParentReport() {
   const remembered = useViewedChildStore((state) => state.viewedChildId);
   const setViewedChildId = useViewedChildStore((state) => state.setViewedChildId);
   const createListWithWords = useWordListStore((state) => state.createListWithWords);
+  const familyUnlocked = useUnlocksStore((state) => state.unlocks.familyUnlock !== null);
 
   const viewedId = resolveViewedChildId(
     children.map((child) => child.id),
@@ -105,11 +108,17 @@ function ParentReport() {
       tricky,
       recent: data.sessions.slice(0, MAX_RECENT_SESSIONS_SHOWN),
       streak: streakSummary(data.rewards?.streak ?? null, localDayKey(now)),
-      stickers: formatStickerCounts(stickerCounts(data.rewards?.album ?? null, STICKER_CATALOG, STICKER_COLLECTIONS)),
+      stickers: formatStickerCounts(
+        stickerCounts(
+          data.rewards?.album ?? null,
+          STICKER_CATALOG,
+          shownCollections(STICKER_COLLECTIONS, STICKER_CATALOG, data.rewards?.album.earned ?? {}, familyUnlocked),
+        ),
+      ),
       mostPlayed: mostPlayedGame(data.sessions),
       finalTests: finalTestHistory(data.finalTests),
     };
-  }, [data]);
+  }, [data, familyUnlocked]);
 
   const tricky = view?.tricky ?? [];
   const allSelected = tricky.length > 0 && selectedWords.size === tricky.length;
@@ -167,14 +176,24 @@ function ParentReport() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Pressable
-          testID="manage-children-button"
-          accessibilityRole="button"
-          style={styles.manageChildrenButton}
-          onPress={() => router.replace('/children')}
-        >
-          <Text style={styles.manageChildrenText}>👪 Manage children</Text>
-        </Pressable>
+        <View style={styles.parentActions}>
+          <Pressable
+            testID="manage-children-button"
+            accessibilityRole="button"
+            style={styles.manageChildrenButton}
+            onPress={() => router.replace('/children')}
+          >
+            <Text style={styles.manageChildrenText}>👪 Manage children</Text>
+          </Pressable>
+          <Pressable
+            testID="family-unlock-button"
+            accessibilityRole="button"
+            style={[styles.manageChildrenButton, styles.familyUnlockButton]}
+            onPress={() => router.replace('/unlock')}
+          >
+            <Text style={styles.manageChildrenText}>{familyUnlocked ? '⭐ Family unlock: on' : '⭐ Family unlock'}</Text>
+          </Pressable>
+        </View>
 
         {children.length > 0 ? (
           <ChildSwitcher childProfiles={children} selectedId={viewedId} onSelect={selectChild} />
@@ -438,12 +457,21 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
     paddingBottom: theme.spacing.xl * 2,
   },
+  parentActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.spacing.xs,
+    marginBottom: theme.spacing.md,
+  },
+  // White, so it doesn't read as one of the gold child-switcher pills below.
+  familyUnlockButton: {
+    backgroundColor: theme.colors.surface,
+  },
   manageChildrenButton: {
     alignSelf: 'flex-start',
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: theme.spacing.md,
-    marginBottom: theme.spacing.md,
     borderRadius: 999,
     borderWidth: 3,
     borderColor: '#111111',

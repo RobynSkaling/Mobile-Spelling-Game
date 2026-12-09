@@ -5,6 +5,7 @@ import { theme } from '@/shared/lib/theme';
 import { BackButton } from '@/shared/ui/BackButton';
 import { GAME_MODES, GAME_MODE_CONFIG, GameMode } from '@/features/play/logic/game-modes';
 import { Character } from '@/shared/ui/Character';
+import { useFeatureUnlocked } from '@/stores/unlocks-store';
 
 const MODE_FLAVOR: Record<GameMode, { emoji: string; flavor: string }> = {
   easy: { emoji: '🐣', flavor: 'Silly Goose is still snoozing — a gentle start.' },
@@ -14,6 +15,8 @@ const MODE_FLAVOR: Record<GameMode, { emoji: string; flavor: string }> = {
 };
 
 export function InstructionsScreen() {
+  const beeLineOpen = useFeatureUnlocked('bee-line').unlocked;
+
   return (
     <View style={styles.container}>
       <BackButton style={styles.backButton} />
@@ -71,19 +74,24 @@ export function InstructionsScreen() {
           <Text style={styles.tipLine}>⬅️ Need a break? Tap Back anytime — Mama Bear keeps your honey safe until you return.</Text>
         </View>
 
-        {/* Epic 40. Each line matches bee-line.ts / BeeLineScreen.tsx: Easy is tap-only; Hard+ drag the
-            first letter (the snake's head); a wrong-order letter bounces off and the snake stays; an
-            extra letter (Crazy!: 3, Impossible!!: 5) scatters the snake; Impossible!! moves the letters
-            every try and runs a fuse. */}
-        <View testID="bee-line-how-to" style={[styles.card, styles.howToCard]}>
-          <Text style={styles.cardHeading}>🐝 How to Play: Bee Line</Text>
-          <Text style={styles.tipLine}>🔊 Listen for the word. Tap the megaphone to hear it again.</Text>
-          <Text style={styles.tipLine}>👆 Easy: tap the letters in spelling order. Each one flies up to fill the boxes.</Text>
-          <Text style={styles.tipLine}>🐍 Hard and up: drag the first letter (the bee's head) into the next letter, then the next. Your snake grows!</Text>
-          <Text style={styles.tipLine}>🙃 Wrong order? Silly oops! It bounces off. Find the right letter and keep going.</Text>
-          <Text style={styles.tipLine}>🎭 Crazy! and Impossible!!: watch out for extra letters that aren't in the word. Bump one and your snake scatters!</Text>
-          <Text style={styles.tipLine}>🧨 Impossible!!: the letters move every try. Finish the word before the fuse burns out!</Text>
-        </View>
+        {/* Bee Line is paid (Epic 36): its how-to only shows once the family has unlocked it. */}
+        {beeLineOpen ? (
+          <>
+            {/* Epic 40. Each line matches bee-line.ts / BeeLineScreen.tsx: Easy is tap-only; Hard+ drag the
+                first letter (the snake's head); a wrong-order letter bounces off and the snake stays; an
+                extra letter (Crazy!: 3, Impossible!!: 5) scatters the snake; Impossible!! moves the letters
+                every try and runs a fuse. */}
+            <View testID="bee-line-how-to" style={[styles.card, styles.howToCard]}>
+              <Text style={styles.cardHeading}>🐝 How to Play: Bee Line</Text>
+              <Text style={styles.tipLine}>🔊 Listen for the word. Tap the megaphone to hear it again.</Text>
+              <Text style={styles.tipLine}>👆 Easy: tap the letters in spelling order. Each one flies up to fill the boxes.</Text>
+              <Text style={styles.tipLine}>🐍 Hard and up: drag the first letter (the bee's head) into the next letter, then the next. Your snake grows!</Text>
+              <Text style={styles.tipLine}>🙃 Wrong order? Silly oops! It bounces off. Find the right letter and keep going.</Text>
+              <Text style={styles.tipLine}>🎭 Crazy! and Impossible!!: watch out for extra letters that aren't in the word. Bump one and your snake scatters!</Text>
+              <Text style={styles.tipLine}>🧨 Impossible!!: the letters move every try. Finish the word before the fuse burns out!</Text>
+            </View>
+          </>
+        ) : null}
 
         <View style={styles.card}>
           <Text style={styles.cardHeading}>🎮 Game Modes</Text>

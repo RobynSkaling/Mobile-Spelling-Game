@@ -13,8 +13,10 @@ import {
 } from './daily-rewards-logic';
 import { useFamilyStore } from './family-store';
 import { DEFAULT_GRACE_DAYS } from '@/data/rewards/streak-tuning';
-import { STICKER_CATALOG } from '@/data/rewards/sticker-catalog';
-import { awardForPlay } from './sticker-earning-logic';
+import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-catalog';
+import { awardForPlay, earnableCollections } from './sticker-earning-logic';
+import { useUnlocksStore } from './unlocks-store';
+import { isFeatureUnlocked } from './unlocks-logic';
 
 function createInitialState(): DailyRewardsState {
   return {
@@ -111,7 +113,10 @@ export const useDailyRewardsStore = create<DailyRewardsStore>((set, get) => ({
     }
 
     // The milestone check uses the streak AFTER today's play, so day 3 earns its sticker on day 3.
-    const nextAlbum = awardForPlay(STICKER_CATALOG, album, outcome.streak, today, Math.random);
+    // Holiday stickers are part of the family unlock (Epic 36); without it the day's sticker is a core one.
+    const holidaysUnlocked = isFeatureUnlocked(useUnlocksStore.getState().unlocks, 'holiday-stickers');
+    const collections = earnableCollections(STICKER_COLLECTIONS, holidaysUnlocked);
+    const nextAlbum = awardForPlay(STICKER_CATALOG, album, outcome.streak, today, Math.random, collections);
     const nextState: DailyRewardsState = { streak: outcome.streak, album: nextAlbum, schemaVersion };
 
     set({ streak: nextState.streak, album: nextState.album });

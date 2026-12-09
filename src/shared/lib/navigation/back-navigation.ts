@@ -26,6 +26,7 @@ const BACK_TARGETS: Record<string, BackAction> = {
   '/whos-playing': { kind: 'route', href: '/home' },
   '/children': { kind: 'route', href: '/parent' },
   '/child-edit': { kind: 'route', href: '/children' },
+  '/unlock': { kind: 'route', href: '/parent' },
 };
 
 /** Unknown routes go Home, the one screen that always works. */

@@ -8,6 +8,8 @@ import { STICKER_CATALOG, STICKER_COLLECTIONS } from '@/data/rewards/sticker-cat
 import { MYSTERY_PREVIEW_COUNT } from '@/data/rewards/sticker-tuning';
 import { localDayKey } from '@/stores/daily-rewards-logic';
 import { useDailyRewardsStore } from '@/stores/daily-rewards-store';
+import { shownCollections } from '@/stores/sticker-earning-logic';
+import { useFeatureUnlocked } from '@/stores/unlocks-store';
 import {
   AlbumSection,
   AlbumSlot,
@@ -58,10 +60,12 @@ export function StickerAlbumScreen({ visible, onClose, onPlay }: StickerAlbumScr
   // app was left open overnight. The same localDayKey streaks use.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const today = useMemo(() => localDayKey(Date.now()), [visible]);
-  const sections = useMemo(
-    () => orderSectionsForToday(buildAlbumSections(STICKER_COLLECTIONS, STICKER_CATALOG, earned), today),
-    [earned, today],
-  );
+  // Holiday sections need the family unlock (Epic 36), apart from any the child already has stickers from.
+  const holidaysUnlocked = useFeatureUnlocked('holiday-stickers').unlocked;
+  const sections = useMemo(() => {
+    const collections = shownCollections(STICKER_COLLECTIONS, STICKER_CATALOG, earned, holidaysUnlocked);
+    return orderSectionsForToday(buildAlbumSections(collections, STICKER_CATALOG, earned), today);
+  }, [earned, today, holidaysUnlocked]);
   const banner = getStreakBanner(status, current);
   const resting = status === 'resting';
 

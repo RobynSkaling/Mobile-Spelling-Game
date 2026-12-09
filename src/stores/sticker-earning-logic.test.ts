@@ -7,11 +7,13 @@ import {
   activeCollections,
   addSticker,
   awardForPlay,
+  earnableCollections,
   isInWindow,
   milestonesReached,
   pickDailySticker,
   pickHolidaySticker,
   RandomSource,
+  shownCollections,
 } from './sticker-earning-logic';
 
 function sticker(id: string, rarity: StickerDefinition['rarity'], collection = 'core'): StickerDefinition {
@@ -365,5 +367,32 @@ describe('awardForPlay with holidays', () => {
     assert.deepEqual(activeCollections('2027-05-20', collections).map((c) => c.id), ['bee-day']);
     const album = awardForPlay(withBirthday, EMPTY, { current: 1 }, '2027-05-20', fixed(0), collections);
     assert.deepEqual(Object.keys(album.earned), ['party-bee']);
+  });
+});
+
+describe('earnableCollections and shownCollections (family unlock, Epic 36)', () => {
+  const ids = (collections: StickerCollection[]) => collections.map((c) => c.id);
+
+  it('earns only from the core set without the unlock, and from every collection with it', () => {
+    assert.deepEqual(ids(earnableCollections(STICKER_COLLECTIONS, false)), ['core']);
+    assert.deepEqual(ids(earnableCollections(STICKER_COLLECTIONS, true)), ids(STICKER_COLLECTIONS));
+  });
+
+  it('never hands out a holiday sticker without the unlock, even inside the window', () => {
+    for (let i = 0; i < 20; i++) {
+      const album = awardForPlay(STICKER_CATALOG, EMPTY, { current: 1 }, '2026-10-31', Math.random, earnableCollections(STICKER_COLLECTIONS, false));
+      const [id] = Object.keys(album.earned);
+      assert.equal(STICKER_CATALOG.find((s) => s.id === id)?.collection, 'core');
+    }
+  });
+
+  it('hides holiday sections without the unlock, except ones the child already has stickers from', () => {
+    const halloweenSticker = STICKER_CATALOG.find((s) => s.collection === 'halloween')!;
+    assert.deepEqual(ids(shownCollections(STICKER_COLLECTIONS, STICKER_CATALOG, {}, false)), ['core']);
+    assert.deepEqual(
+      ids(shownCollections(STICKER_COLLECTIONS, STICKER_CATALOG, albumOf(halloweenSticker.id).earned, false)),
+      ['core', 'halloween'],
+    );
+    assert.deepEqual(ids(shownCollections(STICKER_COLLECTIONS, STICKER_CATALOG, {}, true)), ids(STICKER_COLLECTIONS));
   });
 });

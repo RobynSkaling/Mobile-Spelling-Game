@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–35 and 37–40, 2026-12-08.
+Last full sweep: Epics 1–40, 2026-12-08.
 
 ---
 
@@ -48,6 +48,20 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
 - [ ] **Tablet screenshots** of the parent and family screens. *(Epic 30)*
 - [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
 - [ ] **Sticker album on a phone (about 320pt wide):** scrolling the expanded 50-slot album, the "+ N more to discover" / "Show fewer" button, the gold shimmer on many earned milestones, and whether placeholder emoji (🥋 🛹 🧚 🤹) show on older Android. Also check whether the black bars on the hex slots' left and right edges (seen in the web render, pre-existing `Hexagon`) show on a device. Then the earn flow over several real days. *(Epic 34)*
+- [ ] **Family unlock in Expo Go (skipped 2026-12-08):**
+  - the app opens with expo-iap installed;
+  - locked Home has no "Choose your game" row and no Final Test;
+  - Parent View → ⭐ Family unlock shows grey buttons, the "Google Play version" note and the dashed developer box;
+  - "Unlock without paying (test)" brings Bee Line, the Final Test and the holiday album sections back, and "Lock again (test)" hides them.
+  The family's own install will be locked until the test switch is used. *(Epic 36)*
+- [ ] **A real purchase** (needs the store products and a development build, Android and iPhone):
+  - buy;
+  - cancel on the store sheet;
+  - Ask to Buy / a pending payment that's approved later;
+  - Restore Purchases after a reinstall;
+  - a second device on the same store account;
+  - offline play after unlocking;
+  - what a refund does (see section 4). *(Epic 36)*
 - [ ] **Holiday stickers on a phone:** during Winter Holidays (1–30 Dec) the first play of the day gives a Winter sticker, and the album shows Winter first with its gold "Here now" note. Play on 31 Dec and 1 Jan to see New Year take over across the year change. Check the 🗓️/🎉 notes and the holiday emoji (⛄ ☕ 🔔 🎁 🎆 🥳 …) show on older Android. *(Epic 35)*
 - [ ] **Age-based grace on a phone:** the "zzz" resting chip on Home and the nap banner in the Sticker Album during a long break, and the Parent View "Add … birth month and year" prompt for a child with no age. *(Epic 33)*
 - [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
@@ -64,6 +78,7 @@ These values work but were never ratified by product/UX.
 - [ ] **Bee Line wrong-order policy:** defaults to `'keep-chain'` (UX recommendation). Product hasn't ratified it. Switching to `'break-chain'` is a one-line change in `DEFAULT_BEE_LINE_TUNING`. *(Epic 18)*
 - [ ] **Steal attempts at the `Taunting` tier (Hard mode):** the build follows architecture 25.11.4 (telegraph-only, always fails) rather than the epic text ("Interfering and up"). Product to confirm. One-line change in `STEAL_TUNING_BY_TIER`. *(Epic 10.5)*
 - [ ] **Album icon 📒** is a placeholder. *(Epic 27)*
+- [ ] **Family unlock product id:** `family_unlock` in `src/data/purchases/family-unlock.ts` is a placeholder. It must match the one-time (non-consumable) product created in App Store Connect and the Google Play Console. The price is set there, not in the app. *(Epic 36)*
 - [ ] **Holiday windows:** New Year 31 Dec–7 Jan, Valentine's 7–14 Feb, Spring 20 Mar–30 Apr, Halloween 17–31 Oct, Winter 1–30 Dec are the roadmap's proposed dates, in `STICKER_COLLECTIONS` (`sticker-catalog.ts`). Tune if they feel too short or long. *(Epic 35)*
 - [ ] **Grace days by age:** 14 days (5 and under) / 7 days (6 and over), and the band edge at 5/6, are the product owner's starting numbers. Edit `src/data/rewards/streak-tuning.ts`; changes apply from each child's next play. *(Epic 33)*
 
@@ -96,6 +111,8 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **"Your family" step is skipped if the app closes mid-setup.** After the first child is saved, a restart goes Home (normal launch routing). The parent can still add siblings via Parent View → Manage children → "+ Add another child". A "setup finished" flag set by "Done" would fix it if parents miss it. *(Epic 39 review)*
 - [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm`, `HomeScreen` and others); new code uses `theme.colors.text`. Sweep them in one pass. *(Epic 39 review, pre-existing)*
 - [ ] **Age is worked out from birth month and year only** (birthday counted as the 1st of the month), so a child's grace allowance can switch up to a month early. Fine for streaks; revisit only if age is used for anything stricter. *(Epic 33)*
+- [ ] **A refunded unlock is never taken away.** With no server, the app can't tell a refund from a parent signed into a different store account, so it never removes an unlock (locking a child out by mistake is worse). Doing it properly needs server-side receipt checks, which conflicts with offline-first. *(Epic 36)*
+- [ ] **Developer test switch** on the Family unlock screen shows whenever `__DEV__` is true (Expo Go and development builds). Check it doesn't appear in a release build before submitting. *(Epic 36)*
 - [ ] **Album open past midnight:** the album works out "today" when it opens, so if it's left open overnight its holiday notes and order update only when it's next opened. Minor. *(Epic 35 review)*
 - [ ] **Album expanded state isn't reset** when the album closes, so "Show fewer" disappears once a section has 5 or fewer left. Minor. *(Epic 34 review)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
@@ -118,6 +135,13 @@ Everything below is wired and fails silently until files are dropped in and regi
 
 - [ ] **Stale docs-private UX/architecture docs:** UX Steps 15 and 17 and architecture 26.4–26.5 still describe the old Bee Line "bee tows a trail to a dock" model, replaced by the head-steered snake in Epic 19.5. *(Epic 19.5)*
 - [ ] **Move the project out of OneDrive (now blocking local builds).** Since the SDK 58 upgrade, Metro can't build from the OneDrive folder: OneDrive turns synced files (including `src/`) into cloud reparse points, Node reports them as symlinks, and Metro fails with `EINVAL: readlink`. `npx expo start` and `expo export` failed in place (on 2026-12-08, Epic 35, the web export built in place again; the native bundle wasn't tried). Epic 38's checks and phone test ran from a copy outside OneDrive, which worked. Recommended: move the repo to e.g. `C:\Dev\Mobile-Spelling-Game` and run `npm ci` there. Earlier, on 2026-11-25, a half-deleted stray `node_modules` copy also broke the phone build. Also: `node_modules` was pinned "always keep on this device" during the attempt, and the C: drive ran out of space during that session. *(SDK 58 upgrade, Epic 38)*
+- [ ] **Store setup and a development build (product owner, outside the codebase):**
+  - create the `family_unlock` one-time product in both store consoles, with its price;
+  - sign the paid-apps agreements and fill in tax and banking;
+  - make an EAS development build (purchases don't run in Expo Go);
+  - add in-app purchases to the store privacy labels.
+  *(Epic 36)*
+- [ ] **Free disk space on C: is very low** (about 200 MB on 2026-12-08). Builds and the dev server can fail. Empty the Recycle Bin and check OneDrive's local copies. *(Epic 36 session)*
 - [ ] **Web-only checks miss native bugs.** Bee Line touch (Epic 37) and the Exit crash (Epic 38) both passed every web check. Consider a short phone check (or an Android emulator with Maestro/Detox) as part of "done" for any epic that changes gestures or navigation.
 
 ---

@@ -86,6 +86,28 @@ export function activeCollections(today: DayKey, collections: StickerCollection[
   return collections.filter((collection) => collection.window !== undefined && isInWindow(collection.window, today));
 }
 
+/** The collections a child can earn from (Epic 36). Holiday collections are part of the family
+ *  unlock; without it only the always-open core set is drawn from. */
+export function earnableCollections(collections: StickerCollection[], holidaysUnlocked: boolean): StickerCollection[] {
+  return holidaysUnlocked ? collections : collections.filter((collection) => collection.window === undefined);
+}
+
+/** The collections the album and Parent View show (Epic 36). Without the family unlock a holiday is
+ *  hidden (no mystery slots to tempt a child), unless the child already has a sticker from it:
+ *  stickers already earned never disappear. */
+export function shownCollections(
+  collections: StickerCollection[],
+  catalog: StickerDefinition[],
+  earned: StickerAlbumState['earned'],
+  holidaysUnlocked: boolean,
+): StickerCollection[] {
+  if (holidaysUnlocked) {
+    return collections;
+  }
+  const owned = new Set(catalog.filter((sticker) => earned[sticker.id]).map((sticker) => sticker.collection));
+  return collections.filter((collection) => collection.window === undefined || owned.has(collection.id));
+}
+
 /**
  * During a holiday window, the day's sticker is one of that holiday's stickers the child doesn't have
  * yet, with the same rarity weights as the core draw (so a holiday's rare is rarer). Null when no holiday is on, or the child already has all of them (the day then

@@ -445,6 +445,8 @@ async function main() {
             localStorage.setItem('word-lists.custom', ${JSON.stringify(JSON.stringify([list]))});
             localStorage.setItem('word-lists.selectedId', 'smoke-list');
             localStorage.setItem('game-mode', '${mode}');
+            // Bee Line is part of the family unlock (Epic 36); the check plays every game.
+            localStorage.setItem('unlocks.v1', JSON.stringify({ familyUnlock: { unlockedAt: 0, source: 'dev' }, schemaVersion: 1 }));
             true`);
           pageErrors.length = 0;
           await send('Page.navigate', { url: `${base}/${game.route}` });

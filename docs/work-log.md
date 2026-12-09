@@ -2336,3 +2336,85 @@ On 2026-12-08 the product owner approved the 20 holiday stickers below, agreed t
 - No phone check was needed before finishing: no gestures, navigation or platform APIs changed.
 
 Not met or left out: nothing. Not done: holiday sticker art (emoji placeholders); holidays for other countries (post-release); weekly special stickers (Epic 44); a celebration when a sticker is earned (Epic 43).
+
+---
+
+### Epic 36 — Parent Purchases and Unlocks (App Store / Google Play)
+
+#### Objective
+
+Let the parent buy the app's paid content safely, from behind the parent gate, using the app stores' in-app purchase. The purchase belongs to the family (the parent account), not to one child.
+
+#### User Story
+
+As a parent, I want to buy the full app from the parent area using my App Store / Google Play account, so my children get access without ever seeing a payment screen or my card details.
+
+#### Acceptance Criteria
+
+- Purchases are offered **only inside the parent area** (behind the PIN). No purchase prompt or upsell is ever shown on a child-facing screen.
+- Payment uses the store's own purchase sheet. **The app never asks for, sees, or stores card details**; the store account holds the payment method.
+- An unlock applies to the **whole family** (every child profile on the device).
+- **Restore Purchases** works on a reinstall or new device signed into the same store account.
+- Unlocks are saved on the device, so **paid content keeps working offline**. No purchase check ever blocks play.
+- Cancelled, failed, pending ("Ask to Buy"), and refunded purchases are handled with clear messages for the parent.
+- Meets App Store Kids Category and Google Play Families rules (parental gate before purchase; no ads).
+
+#### Tasks
+
+- A purchases module (e.g. `expo-iap` or RevenueCat). This needs an Expo **development build**, since in-app purchase doesn't run in Expo Go.
+- An unlocks store with an offline cache, plus restore.
+- A purchase / restore screen in the parent area.
+- Store-console setup (products, pricing, tax and agreements) — an owner task outside the codebase.
+
+#### Open Questions
+
+- ~~**What is sold?**~~ **Decided (product owner, 2026-12-08): a one-time unlock for the whole family.** No subscription or packs at launch; they can come later.
+- **Still blocking: which content is free vs. paid?** For example Bee Line, the harder modes, holiday stickers, extra word lists. **Recommendation:** free = Honey Pot Flick in every mode, the built-in starter lists, custom word lists, streaks and the core stickers; paid = Bee Line, the Final Test and holiday stickers. Product to confirm before this epic starts.
+
+#### Depends On
+
+Epic 30 (parent account and gate).
+
+#### Revised: Implemented
+
+On 2026-12-08 the product owner chose the free/paid split (the recommended one) and expo-iap over RevenueCat.
+
+**What landed:**
+- **What's paid** (`src/data/purchases/family-unlock.ts`): Bee Line, the Final Test and holiday stickers. Everything else stays free. The product id `family_unlock` is a placeholder until the store products exist.
+- **Saved unlock** (`unlocks-logic.ts`, `unlocks-store.ts`): one family-wide key (`unlocks.v1`), outside the per-child data, so adding or removing children never touches it. It loads with the app's data before any child plays. A corrupt save reads as locked (Restore Purchases fixes it). No purchase check ever blocks play.
+- **Store code** (`shared/lib/purchases/`): expo-iap behind a small interface. `purchase-service.native.ts` talks to the App Store / Google Play, `purchase-service.ts` is the web stand-in, and in Expo Go purchases quietly report "unavailable". No third-party service, so no purchase data leaves the device beyond the store.
+- **Purchase flow** (`purchase-flow.ts`, pure and tested with a fake store): buy, restore, pending (Ask to Buy), cancel, already-owned (turns into a restore), network and unknown states. The unlock is saved before the purchase is finished with the store. At launch it quietly picks up an unlock the store already has (a reinstall, an approved Ask to Buy, an unfinished purchase). It listens for store events whenever a connection works.
+- **Family unlock screen** (`/unlock`, behind the parent PIN, linked from Parent View):
+  - what the unlock includes, the price from the store, Unlock and Restore purchases;
+  - a short message for every outcome;
+  - "this app never sees or stores your payment details";
+  - a developer test switch, shown only in development builds and Expo Go.
+- **What children see when locked:** no Bee Line pill (and no "Choose your game" row with one game), no Final Test button, no Bee Line card in Instructions, and no holiday stickers earned or shown. A holiday they already have a sticker from stays in the album. `/bee-line` and `/final-test` go quietly back to Home. A child whose remembered game is Bee Line plays Honey Pot Flick; their choice is kept for when it unlocks.
+- The PIN gate may now forward to `/unlock`, and Back from `/unlock` goes to Parent View.
+
+**Judgment calls:**
+- **Locked content is hidden from children, not shown with a lock.** The acceptance criteria rule out any upsell on child screens.
+- **Holiday stickers already earned stay visible** while locked, so nothing a child earned disappears.
+- **The unlock is never taken away automatically**, not even if Restore finds nothing. With no server there's no safe way to tell a refund from a different store account, and locking a child out by mistake is worse. See tech debt.
+- **A developer test switch** in development builds and Expo Go, so the paid screens can be tried without a real purchase.
+
+**Verification:**
+- `npm test` 360 → 395 passing. `npx tsc --noEmit` clean.
+- Web export builds and `npm run smoke:layout` passes. The smoke check now seeds an unlock, since it plays Bee Line.
+- A headless Chrome script passed 72/72 at 375×667 and 320×568. It covered:
+  - locked Home, Play, direct `/bee-line` and `/final-test` links, Instructions, the album (with and without an earned holiday sticker), Parent View counts;
+  - `/unlock` without the PIN (sent to the gate), the PIN, the unlock screen, Back;
+  - the unlocked state, no prices or lock wording on Home, no developer switch in the store build, and no page errors.
+- Epic 35's album script (96/96, now seeding an unlock) still passes.
+- Screenshots I looked at: Home locked and unlocked at both sizes, the Family unlock screen locked and unlocked, and the Parent View buttons. Fixed from them: a one-option game row, "holiday stickers all year round" wording, and the unlock button looking like a child pill.
+- The Android bundle builds with expo-iap.
+- `/code-review` found 2 important issues and 4 nits, all fixed:
+  - a purchase made after the phone was offline at launch was never heard;
+  - a purchase in an "unknown" state left the button spinning;
+  - reopening the screen allowed a second purchase;
+  - a dropped Android billing connection needed a restart;
+  - a failed save went unhandled;
+  - a play recorded before the unlock had loaded.
+- **The Expo Go phone check was skipped** (the product owner was tired). It's listed in tech debt.
+
+Not met or left out: a real purchase, restore and refund haven't been tried. They need the store products set up and a development build. Not done: the Expo Go phone check, store console setup, a development build, and automatic removal of a refunded unlock (needs a server).

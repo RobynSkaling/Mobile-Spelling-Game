@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useUnlocksStore } from './unlocks-store';
 import { FAMILY_BLOB_KEY, MIGRATION_MARKER_KEY, migrationKeys, planPerChildMigration } from './child-data-logic';
 import { useDailyRewardsStore } from './daily-rewards-store';
 import { useFamilyStore } from './family-store';
@@ -60,6 +61,9 @@ export function startAppData(): Promise<void> {
     started = (async () => {
       await useFamilyStore.getState().loadFamily();
       await useWordListStore.getState().loadLists();
+      // Family unlocks (Epic 36) before any child data, so the first play of the day already knows
+      // whether holiday stickers can be earned.
+      await useUnlocksStore.getState().load();
       await migratePerChildData();
       await loadPerChildStores(useFamilyStore.getState().activeChildId);
 

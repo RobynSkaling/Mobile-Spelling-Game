@@ -309,7 +309,7 @@ export function getLaunchRoute(family: Pick<FamilyState, 'children'>): LaunchRou
 // --- Parent gate destination -------------------------------------------------------------------
 
 /** Parent-only screens the PIN gate may forward to after a correct PIN. */
-export const PARENT_GATE_DESTINATIONS = ['/parent', '/children', '/child-edit'] as const;
+export const PARENT_GATE_DESTINATIONS = ['/parent', '/children', '/child-edit', '/unlock'] as const;
 
 /** Where the gate goes after a correct PIN. Only known parent-only screens are allowed (optionally
  *  with a query string); anything else — missing, unknown, or a crafted URL — falls back to Parent

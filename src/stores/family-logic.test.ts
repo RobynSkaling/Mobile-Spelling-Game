@@ -303,6 +303,7 @@ describe('getGateDestination', () => {
     assert.equal(getGateDestination('/parent'), '/parent');
     assert.equal(getGateDestination('/children'), '/children');
     assert.equal(getGateDestination('/child-edit?id=c1'), '/child-edit?id=c1');
+    assert.equal(getGateDestination('/unlock'), '/unlock'); // Epic 36's Family unlock
   });
 
   it('falls back to Parent View for anything missing, unknown, or crafted', () => {
