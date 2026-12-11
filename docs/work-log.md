@@ -2335,7 +2335,7 @@ On 2026-12-08 the product owner approved the 20 holiday stickers below, agreed t
   Left: the album open past midnight.
 - No phone check was needed before finishing: no gestures, navigation or platform APIs changed.
 
-Not met or left out: nothing. Not done: holiday sticker art (emoji placeholders); holidays for other countries (post-release); weekly special stickers (Epic 44); a celebration when a sticker is earned (Epic 43).
+Not met or left out: nothing. Not done: holiday sticker art (emoji placeholders); holidays for other countries (post-release); weekly special stickers (Epic 46; was numbered 44 before the 2026-12-11 renumbering); a celebration when a sticker is earned (Epic 43).
 
 ---
 

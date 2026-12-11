@@ -96,9 +96,10 @@ Phase 3's goal (Section 2) is to "make the app useful for real families and scho
 
 **Status:** Epics 27–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers, the one-time family unlock). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **Rewards:** a celebration when a sticker is earned (Epic 43), then weekly special stickers (Epic 44, scope to confirm).
+- **UI redesign (highest priority, next):** apply the approved "Honey Pop" wireframes (2026-12-11, saved in [design/wireframes](./design/wireframes/README.md)). Epic 41 builds the new look and Home; Epic 42 restyles every other screen.
+- **Rewards:** a celebration when a sticker is earned (Epic 43), then weekly special stickers (Epic 46, scope to confirm).
 - **Purchases:** built (Epic 36). Still owed by the product owner: the store products and a development build to try a real purchase.
-- **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 41, the MP3s are in), then sound effects (Epic 42).
+- **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 44, the MP3s are in), then sound effects (Epic 45).
 
 Each epic carries **acceptance criteria** (what "done" means to product) as well as tasks, so engineering and QA share one definition of done.
 
@@ -113,17 +114,20 @@ These shape several epics, so they are stated once here rather than buried:
 5. **"Grace period" means the longest gap a child can miss and keep their streak, and it resets each time they play.** Ages 5 and under: up to 14 missed days in a row. Ages 6+: up to 7. This **replaces** Epic 25's placeholder rule (one grace day per streak, never refilled). A 2-week allowance that could only be used once per streak would surprise parents. See Epic 33.
 6. **Launch model: a one-time unlock for the whole family** (product owner, 2026-12-08). No subscription or packs at launch. Still to decide before Epic 36 starts: what's free and what's paid (see Epic 36).
 7. **Stickers (product owner, 2026-12-08):** holiday stickers can't be earned after their window closes; the core set is "The Buzz Bunch"; sticker pacing (80/20 common/rare, milestones at 3, 7, 14, 30, 60 and 100 days, 5 mystery slots) is approved. Holidays for other countries (by region, time zone or public holidays) come after release as content updates.
-8. **Audio (product owner, 2026-12-08):** the Final Test stays silent. Sound effects get their own epic (Epic 42).
+8. **Audio (product owner, 2026-12-08):** the Final Test stays silent. Sound effects get their own epic (Epic 45).
+9. **UI redesign (product owner, 2026-12-11):** the "Honey Pop" wireframes are approved as the new look and come before all other remaining work (Epics 41–42). Future epics were renumbered to make room: music is now Epic 44 (was 41), sound effects Epic 45 (was 42), weekly stickers Epic 46 (was 44). The sticker celebration stays Epic 43 and uses the approved vivid design.
 
 ### Sequencing
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
 | ✅ | 27–40 | — | Done. See work-log.md |
-| 1 | **43 — Sticker earned celebration** | 34, 35 (done) | Next. No blockers. Silent until Epic 42 adds a sound |
-| 2 | 41 — Music soundtrack & parent music switch | Suno tracks (in) | Unblocked: 5 MP3s are in `src/assets/music/` (2026-12-08). Prompts in music-soundtrack-design.md |
-| 3 | 42 — Sound effects | 41, sound files | **Blocked: needs the sound files** |
-| 4 | 44 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
+| 1 | **41 — UI restyle 1: Honey Pop look and Home** | Approved wireframes (2026-12-11) | **Next. Highest priority.** No blockers |
+| 2 | **42 — UI restyle 2: every other screen** | 41 | Draws the 6 screens not designed yet, gets them approved, then builds |
+| 3 | 43 — Sticker earned celebration | 34, 35 (done), 41 | Uses the approved vivid design. Silent until Epic 45 adds a sound |
+| 4 | 44 — Music soundtrack, music button & parent switch | Suno tracks (in), 41 | Unblocked: 5 MP3s are in `src/assets/music/` (2026-12-08). Prompts in music-soundtrack-design.md |
+| 5 | 45 — Sound effects | 44, sound files | **Blocked: needs the sound files** |
+| 6 | 46 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
 
 ---
 
@@ -135,7 +139,155 @@ What worked well on the phone and needs no change: Honey Pot Flick plays well, w
 
 ---
 
-### Epic 41 — Music: Wire In the Soundtrack, Plus a Parent Music Switch
+### Epic 41 — UI Restyle 1: The "Honey Pop" Look, Plus the New Home
+
+**Highest priority (product owner, 2026-12-11).** The product owner found the current look dated ("2010 style") and approved a redesign after a full review round. The wireframes, style guide and screenshots are saved in [design/wireframes](./design/wireframes/README.md); the live canvas is linked there.
+
+#### Objective
+
+Replace the "Retro Arcade" theme with the approved "Honey Pop" design system, and rebuild Home to match the wireframe. Every later screen (Epic 42) builds on what this epic adds.
+
+#### User Stories
+
+- As a child, I want the app to look bright, soft and modern, with big friendly buttons and pictures that show me what each game is.
+- As a child, I want my stickers one tap away at the top of Home.
+- As a parent, I want the grown-up things tucked away so my child doesn't wander into them, but easy for me to find.
+
+#### Acceptance Criteria
+
+- **Theme:** `theme.ts` holds the style guide exactly (`screens/00-style-guide.png`):
+  - **Core colours:** Honey, Sky, Leaf, Violet, Peach, each with its darker "press edge" shade.
+  - **Light tones:** a soft and a light shade of each, plus the text colour to use on each light shade.
+  - **Accents:** Ink, Slate, White, Line, Mist, Orchid.
+  - **Ombres:** Sticker, Test and Meadow (spare).
+  - **Screen washes:** one two-tone wash per screen.
+  - **Sticker-tile rule:** Sky = everyday, Honey = holiday, Violet = mystery, Peach = Rare Mystery.
+
+  The old Retro Arcade colours are gone. Old theme names used across the app are mapped to the new ones, so nothing breaks before Epic 42 restyles them.
+- **No hard-coded colours:** a test fails if a file under `src/` uses a hex colour that isn't in `theme.ts`. Drawings in character art are the only exception.
+- **Fonts:** Fredoka (headings) and Nunito (body) are bundled with the app (`expo-font` and the Google Fonts packages), so they work offline. The app waits for the fonts before hiding the splash screen.
+- **Building blocks**, in `src/shared/ui/`:
+  - a screen wash background (gradient, `expo-linear-gradient`);
+  - pill buttons with the press edge, in each core colour and the two ombres;
+  - cards;
+  - chips;
+  - the coloured challenge switch;
+  - round icon buttons;
+  - simple rounded line icons (`react-native-svg`).
+- **Home matches `screens/01-home.png`:**
+  - **Top bar:** player chip (switch player), a "?" How to play button, and a Stickers ombre pill showing the sticker count.
+  - **Greeting:** Mama Bear, "Hi [name]!" and the streak chip. Never show a "0" streak.
+  - **Game row:** "Choose a game" is a sideways swipe row of same-size picture cards with a "Swipe for more →" hint. The chosen game gets a violet ring and a tick. It only shows games the family can play (Epic 36 hides Bee Line while locked). The "Coming soon" card shows only when there's room for it to peek.
+  - **Challenge switch:** each mode has its own colour (Easy leaf, Hard honey, Crazy! peach, fourth mode violet). The fourth mode's label waits on the product owner (open question); the stored mode id doesn't change.
+  - **Bottom of Home:** the big honey Play button, the word-list link, and the Final Test pill (Test ombre, title only, only when unlocked).
+  - **No bottom tab bar.** A bright green **Grown-ups** tab at the bottom opens a pull-up drawer (`screens/02-home-grownups-drawer.png`). The drawer offers Progress, Word lists, Children and Family unlock; each goes through the existing parent PIN gate. Swiping up or tapping opens it; swiping down or tapping ✕ closes it.
+- **Fits every size:** `npm run smoke:layout` passes at 320×568, 375×667 and 768×1024. At 320 wide the game cards, challenge switch and drawer still fit without clipping.
+- **Accessible:** touch targets are at least 52px (44px for small round icon buttons). Every button has a label. The drawer and carousel respect reduced motion.
+- **Verified against the design:** screenshots of the new Home and the open drawer are checked side by side with the wireframe PNGs, and any differences are listed in the notes.
+- **Phone check:** the product owner tries Home and the drawer on a phone.
+
+#### Tasks
+
+- Add the font, gradient and SVG packages (Expo-compatible versions). Load fonts at startup.
+- Rewrite `theme.ts` with the Honey Pop tokens. Map the old keys, and add the hex-colour check test.
+- Build the shared building blocks.
+- Rebuild `HomeScreen` and add the grown-ups drawer. Move How to play and Stickers into the top bar; remove any bottom navigation.
+- Keep the game-choice and unlock rules in their pure, tested helpers (`playableGames`, `effectiveGame`).
+
+#### Open Questions
+
+- **The fourth challenge's name:** "Wild!!" (wireframe), "Mega!!", "Bonkers!!" (with "Tricky" for Hard), or keep "Impossible!!" in smaller text? The product owner is deciding in the canvas. Label only.
+- **The Final Test ombre:** keep Violet, Sky, Leaf, or switch to Violet, Sky, Peach so it differs from the spare Meadow ombre? Recommendation: Violet, Sky, Peach.
+
+#### Depends On
+
+The approved wireframes (done, 2026-12-11). Epic 36's unlock rules (done).
+
+---
+
+### Epic 42 — UI Restyle 2: Game Screens, Sticker Album, Grown-up Screens and Everything Else
+
+#### Objective
+
+Bring every other screen onto the Honey Pop look from Epic 41, so no screen still looks like the old app.
+
+#### User Stories
+
+- As a child, I want the games and my sticker book to look as fun as Home.
+- As a child, I want to see all my stickers and easily scroll through big collections.
+- As a parent, I want the grown-up screens to match, while staying calm and clear.
+
+#### Acceptance Criteria
+
+- **Honey Pot Flick and Bee Line** match `screens/03-…` and `screens/04-…`:
+  - each game has its own wash (honey to peach; leaf to sky);
+  - top bar with Back, progress and the score chip;
+  - the word panel with the "hear the word" button and letter slots;
+  - chunky letter tiles with a press edge.
+
+  The round music button's spot is kept free; Epic 44 adds the button with the music. The end-of-game screens are restyled to match.
+- **Sticker Album** matches `screens/06-sticker-album.png`:
+  - a Back button, with no bottom tab bar;
+  - the streak card;
+  - a collection tab row that scrolls sideways, with an arrow button and a fade at the edge, and **"All" first and selected by default**;
+  - with "All", every collection is its own card, the current holiday first (the existing `orderSectionsForToday`);
+  - stickers in a two-wide grid that **scrolls down**, with the next card peeking in and a "Scroll for more" hint;
+  - tile colours follow the sticker rule (everyday sky, holiday honey, mystery violet, Rare Mystery peach), and each name uses the darker shade of its tile colour.
+- **Parent View** and **Family unlock** match `screens/07-…` and `screens/08-…`, on their sky/honey washes.
+- **The screens not drawn yet** are first added to the wireframe canvas in the same style and approved by the product owner, then built: Word Lists and the list editor, How to play, Who's playing, parent setup, child setup and edit, the parent PIN gate, the profile screen and the Final Test. The approved versions are copied into `docs/design/wireframes/` and committed.
+- **Every screen** sits on a wash (no plain white or grey backgrounds) and uses only theme colours (Epic 41's check passes). Text stays readable: normal text meets WCAG AA contrast against its background.
+- `npm run smoke:layout` passes at all three sizes. Screenshots of every changed screen are checked against the wireframes.
+- **Phone check:** the product owner plays one round of each game and opens the album and the grown-up screens on a phone.
+
+#### Tasks
+
+- Restyle both game screens and their end screens with the shared building blocks.
+- Rebuild the Sticker Album layout (the tab row, the "All" view, vertical scroll, tile colours). Keep the grouping and ordering logic pure and tested.
+- Restyle Parent View, Family unlock and the remaining grown-up screens.
+- Draw the six missing screens in the canvas, get approval, then build them.
+
+#### Depends On
+
+Epic 41.
+
+---
+
+### Epic 43 — Sticker Earned Celebration
+
+#### Objective
+
+Make earning a sticker feel like an event. Today a new sticker just appears in the album. Requested by the product owner on 2026-12-08: the sticker spins, grows big, then flies into the album. **Design approved 2026-12-11:** `docs/design/wireframes/screens/05-sticker-earned.png` (vivid Violet-to-Sky background, white sticker card, honey "Add to my album" button).
+
+#### User Story
+
+As a child, when I earn a sticker I want to see it pop up, spin and zoom into my sticker book, so I know I got something special.
+
+#### Acceptance Criteria
+
+- After the first completed play of the day (the moment a sticker is earned today), a **celebration** shows over the game's end screen: the new sticker appears small, **spins and grows big** in the middle of the screen with its name and caption, then **shrinks and flies into the Sticker Album button**.
+- **Several at once** (a daily sticker plus milestones, or the long-streak catch-up) play one after another, with the milestone ones extra sparkly. No more than about 2 seconds each.
+- **A holiday sticker** says which holiday it's from ("A Halloween sticker!").
+- **A duplicate** shows the "×2" badge growing on.
+- **Tap to skip:** a tap finishes the animation straight away; it never blocks the child.
+- **Reduced motion:** if the device asks for reduced motion, the sticker fades in and out with no spin or fly.
+- **Album hints:** a newly earned sticker has a small "New!" marker in the album until the album is opened; milestone mystery slots say which streak day unlocks them ("7-day streak").
+- Which stickers are new is worked out by a pure, tested function (comparing the album before and after the play).
+- **Sound:** plays the `sticker-earned` cue, which stays silent until Epic 45 adds the file.
+- **Phone check:** the product owner checks the animation feels smooth on a phone.
+
+#### Tasks
+
+- Pure `newlyEarned(before, after)` helper with tests.
+- A celebration overlay component (`react-native-reanimated`, which the character animations already use).
+- Hook it to the moment the day's sticker is awarded; "New!" markers; milestone day hints.
+
+#### Depends On
+
+Epics 34 and 35 (done). Epic 41 (theme and building blocks).
+
+---
+
+### Epic 44 — Music: Wire In the Soundtrack, a Music Button and a Parent Music Switch
 
 **Unblocked (2026-12-08):** the product owner added 5 MP3s to `src/assets/music/`: `Honey-Pot-loop`, `Honey-Fuze-loop`, `Mama-Bear-victory-fanfare`, `Cheeky-Monkey-Menace` and `Silly-Goose-Villain`. Match them to the tracks below first (there are 5 files for 4 slots).
 
@@ -158,6 +310,7 @@ Give the game its soundtrack. Four instrumental tracks are being made in Suno fr
 - **Loops are seamless:** Suno's intros and outros are trimmed (with `ffmpeg` if available, otherwise documented for the product owner to do in Audacity). The loop point has no audible gap or click.
 - **The spoken word is always clear:** music plays at a set level below speech (start at about 30–40% volume, tuned on a phone), and ducks further while a word is being spoken, if `expo-audio` allows it cleanly.
 - **Exactly one music track plays at a time.** Music stops when leaving a screen, when the app goes to the background, and on unmount (no music leaking between screens).
+- **Music button in the games** (approved wireframe, 2026-12-11): a round music-note button next to Back on both game screens (`screens/03-…` shows it on, `screens/04-…` off). Tapping it turns the music off or on for that child, and it shares the same saved setting as the parent switch. It never mutes the spoken word.
 - **Parent switch:** a "Music" on/off toggle in the parent area, saved **per child** (per-child settings, Epic 31), **default on**. It turns off music only, not the spoken words or sound effects. A stored-shape change bumps `schemaVersion` with a migration and test.
 - **File size:** each track is roughly 2 MB or less (re-encoded if needed), and the web export size change is noted in the notes.
 - The track-choice logic (which track for which screen and mode, and when the fanfare ducks) is pure and tested.
@@ -173,17 +326,17 @@ Give the game its soundtrack. Four instrumental tracks are being made in Suno fr
 #### Open Questions
 
 - ~~Should the Final Test have its own track?~~ **Decided (product owner, 2026-12-08): the Final Test stays silent.**
-- ~~Sound effects?~~ **Decided (2026-12-08): yes, as their own epic (Epic 42)**, so the music isn't held up waiting for effect files.
+- ~~Sound effects?~~ **Decided (2026-12-08): yes, as their own epic (Epic 45)**, so the music isn't held up waiting for effect files.
 
 #### Depends On
 
-The product owner's four MP3s (blocking). Epic 31's per-child settings (done).
+The product owner's MP3s (in). Epic 31's per-child settings (done). Epic 41 (the game screens' new top bar).
 
 ---
 
-### Epic 42 — Sound Effects
+### Epic 45 — Sound Effects
 
-**Blocked: needs the sound files.** Start after Epic 41, which builds the audio settings and the "keep speech clear" rules this reuses.
+**Blocked: needs the sound files.** Start after Epic 44, which builds the audio settings and the "keep speech clear" rules this reuses.
 
 #### Objective
 
@@ -199,7 +352,7 @@ As a child, I want fun little sounds when I catch a letter or finish a word, so 
 - **Silly, never punishing:** mistake sounds are a soft "boing" or "oops", never a buzzer.
 - **Short and small:** each effect is under about 1 second and under about 50 KB.
 - **Speech stays clear:** an effect never plays over the spoken word, or it is quiet enough not to mask it (check on a phone).
-- **Parent control:** a "Sound effects" on/off switch per child next to Epic 41's "Music" switch, default on. A stored-shape change bumps `schemaVersion` with a migration and test.
+- **Parent control:** a "Sound effects" on/off switch per child next to Epic 44's "Music" switch, default on. A stored-shape change bumps `schemaVersion` with a migration and test.
 - The cue-choice logic is pure and tested.
 - **Phone check:** the product owner hears each effect on a phone speaker.
 
@@ -215,46 +368,11 @@ As a child, I want fun little sounds when I catch a letter or finish a word, so 
 
 #### Depends On
 
-Epic 41 (audio settings); the sound files.
+Epic 44 (audio settings); the sound files.
 
 ---
 
-### Epic 43 — Sticker Earned Celebration
-
-#### Objective
-
-Make earning a sticker feel like an event. Today a new sticker just appears in the album. Requested by the product owner on 2026-12-08: the sticker spins, grows big, then flies into the album.
-
-#### User Story
-
-As a child, when I earn a sticker I want to see it pop up, spin and zoom into my sticker book, so I know I got something special.
-
-#### Acceptance Criteria
-
-- After the first completed play of the day (the moment a sticker is earned today), a **celebration** shows over the game's end screen: the new sticker appears small, **spins and grows big** in the middle of the screen with its name and caption, then **shrinks and flies into the Sticker Album button**.
-- **Several at once** (a daily sticker plus milestones, or the long-streak catch-up) play one after another, with the milestone ones extra sparkly. No more than about 2 seconds each.
-- **A holiday sticker** says which holiday it's from ("A Halloween sticker!").
-- **A duplicate** shows the "×2" badge growing on.
-- **Tap to skip:** a tap finishes the animation straight away; it never blocks the child.
-- **Reduced motion:** if the device asks for reduced motion, the sticker fades in and out with no spin or fly.
-- **Album hints:** a newly earned sticker has a small "New!" marker in the album until the album is opened; milestone mystery slots say which streak day unlocks them ("7-day streak").
-- Which stickers are new is worked out by a pure, tested function (comparing the album before and after the play).
-- **Sound:** plays the `sticker-earned` cue, which stays silent until Epic 42 adds the file.
-- **Phone check:** the product owner checks the animation feels smooth on a phone.
-
-#### Tasks
-
-- Pure `newlyEarned(before, after)` helper with tests.
-- A celebration overlay component (`react-native-reanimated`, which the character animations already use).
-- Hook it to the moment the day's sticker is awarded; "New!" markers; milestone day hints.
-
-#### Depends On
-
-Epics 34 and 35 (done).
-
----
-
-### Epic 44 — Weekly Special Stickers (52 a Year)
+### Epic 46 — Weekly Special Stickers (52 a Year)
 
 **Scope to confirm with the product owner before starting.**
 

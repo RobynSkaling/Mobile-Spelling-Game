@@ -1,0 +1,114 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-11T04:17:40Z"
+  },
+  "title": "Mama Bear's Spelling Bee — UI Redesign Wireframes",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 900,
+      "h": 1580,
+      "title": "Style guide: Honey Pop"
+    },
+    "Home.dc.html": {
+      "x": 980,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home",
+      "radius": 40
+    },
+    "HoneyPotFlick.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Honey Pot Flick",
+      "radius": 40
+    },
+    "BeeLine.dc.html": {
+      "x": 2390,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Bee Line",
+      "radius": 40
+    },
+    "StickerEarned.dc.html": {
+      "x": 0,
+      "y": 1680,
+      "w": 390,
+      "h": 844,
+      "title": "Sticker earned (Epic 43)",
+      "radius": 40
+    },
+    "StickerAlbum.dc.html": {
+      "x": 470,
+      "y": 1680,
+      "w": 390,
+      "h": 844,
+      "title": "Sticker Album",
+      "radius": 40
+    },
+    "ParentView.dc.html": {
+      "x": 940,
+      "y": 1680,
+      "w": 390,
+      "h": 844,
+      "title": "Parent View",
+      "radius": 40
+    },
+    "FamilyUnlock.dc.html": {
+      "x": 1410,
+      "y": 1680,
+      "w": 390,
+      "h": 844,
+      "title": "Family unlock",
+      "radius": 40
+    },
+    "HomeGrownups.dc.html": {
+      "x": 1450,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home: grown-ups drawer pulled up",
+      "radius": 40
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Home.dc.html",
+    "HomeGrownups.dc.html",
+    "HoneyPotFlick.dc.html",
+    "BeeLine.dc.html",
+    "StickerEarned.dc.html",
+    "StickerAlbum.dc.html",
+    "ParentView.dc.html",
+    "FamilyUnlock.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -300,
+      "text": "Mama Bear's Spelling Bee: redesign for review",
+      "kind": "title1",
+      "maxW": 2780
+    },
+    "howto": {
+      "x": 1880,
+      "y": 1680,
+      "w": 360,
+      "text": "How to review\n\n• Start with the style guide (top left): colours, type and building blocks.\n• Then the screens, left to right.\n• Leave a comment on anything you want changed.\n• Approve the look first; the screens can then be tuned one by one.",
+      "fill": "orange",
+      "size": "m"
+    }
+  },
+  "designSystems": []
+}

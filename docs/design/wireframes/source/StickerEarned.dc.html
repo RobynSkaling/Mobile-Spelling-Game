@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker earned</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#4B3DC0}a:hover{color:#3F32A8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; background: linear-gradient(165deg, #6C5CE7 0%, #4FA3F7 100%); font-family: Nunito, system-ui, sans-serif; color: #1B1F3B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; position: relative; overflow: hidden">
+  <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+    <circle cx="195" cy="330" r="190" fill="#FFFFFF" fill-opacity="0.12"></circle>
+    <circle cx="195" cy="330" r="130" fill="#FFFFFF" fill-opacity="0.16"></circle>
+    <path d="M60 140l8 16 16 8-16 8-8 16-8-16-16-8 16-8z" fill="#FFD36E"></path>
+    <path d="M330 210l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#FFFFFF"></path>
+    <path d="M340 470l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#FFD36E"></path>
+    <path d="M80 560l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#FFFFFF"></path>
+    <circle cx="110" cy="250" r="5" fill="#FF8A65"></circle>
+    <circle cx="290" cy="130" r="4" fill="#2BB673"></circle>
+    <circle cx="320" cy="420" r="6" fill="#FFB627"></circle>
+  </svg>
+
+  <p style="position: relative; margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #FFFFFF">You earned a sticker!</p>
+
+  <div style="position: relative; width: 220px; height: 220px; border-radius: 48px; background: #FFFFFF; box-shadow: 0 10px 0 #E2E6F0, 0 24px 48px rgba(0,0,0,0.25); transform: rotate(-6deg); display: flex; align-items: center; justify-content: center">
+    <div data-picture-slot style="width: 168px; height: 168px; border-radius: 36px; background: #E2F0FF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #4A5072; text-align: center">Sticker art</div>
+  </div>
+
+  <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+    <span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #E2F0FF; display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #2A6FC4">A Winter Holidays sticker</span>
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-size: 36px; font-weight: 700; color: #FFFFFF">Snowbee Sam</h1>
+    <p style="margin: 0; max-width: 290px; font-size: 16px; font-weight: 700; line-height: 1.45; color: #FFFFFF">Built a snowman with tiny wings. Brrr-zzz!</p>
+  </div>
+
+  <div style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <button type="button" style="width: 100%; height: 64px; border: 0; border-radius: 999px; background: #FFB627; box-shadow: 0 6px 0 #E0901A; font-family: Fredoka, sans-serif; font-size: 22px; font-weight: 700; color: #1B1F3B">Add to my album</button>
+    <span style="font-size: 13px; font-weight: 700; color: #FFFFFF; opacity: 0.9">It spins in, grows big, then flies into your album</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
