@@ -94,9 +94,9 @@ When an epic is finished, move it out of this file the same way (see "Finishing 
 
 Phase 3's goal (Section 2) is to "make the app useful for real families and schools" and "improve retention across months, not just days."
 
-**Status:** Epics 27–40 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers, the one-time family unlock). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
+**Status:** Epics 27–41 are done (Home cleanup, both game fixes, parent account and child profiles, per-child data, per-child reports, Bee Line touch on phones, the Exit crash and one-Back navigation, child setup feedback and adding more children, your word lists first and How to Play Bee Line, age-based grace days, the 50-sticker core catalog with collections, 20 holiday stickers, the one-time family unlock, and the Honey Pop look with the new Home). All fixes from the first phone test are done. The app is on Expo SDK 58. See [work-log.md](./work-log.md). What remains:
 
-- **UI redesign (highest priority, next):** apply the approved "Honey Pop" wireframes (2026-12-11, saved in [design/wireframes](./design/wireframes/README.md)). Epic 41 builds the new look and Home; Epic 42 restyles every other screen.
+- **UI redesign (highest priority, next):** apply the approved "Honey Pop" wireframes (2026-12-11, saved in [design/wireframes](./design/wireframes/README.md)). Epic 41 (done) built the new look and Home; Epic 42 restyles every other screen.
 - **Rewards:** a celebration when a sticker is earned (Epic 43), then weekly special stickers (Epic 46, scope to confirm).
 - **Purchases:** built (Epic 36). Still owed by the product owner: the store products and a development build to try a real purchase.
 - **Audio:** wire in the Suno soundtrack and a parent music switch (Epic 44, the MP3s are in), then sound effects (Epic 45).
@@ -121,13 +121,12 @@ These shape several epics, so they are stated once here rather than buried:
 
 | Order | Epic | Depends on | Notes |
 |---|---|---|---|
-| ✅ | 27–40 | — | Done. See work-log.md |
-| 1 | **41 — UI restyle 1: Honey Pop look and Home** | Approved wireframes (2026-12-11) | **Next. Highest priority.** No blockers |
-| 2 | **42 — UI restyle 2: every other screen** | 41 | Draws the 6 screens not designed yet, gets them approved, then builds |
-| 3 | 43 — Sticker earned celebration | 34, 35 (done), 41 | Uses the approved vivid design. Silent until Epic 45 adds a sound |
-| 4 | 44 — Music soundtrack, music button & parent switch | Suno tracks (in), 41 | Unblocked: 5 MP3s are in `src/assets/music/` (2026-12-08). Prompts in music-soundtrack-design.md |
-| 5 | 45 — Sound effects | 44, sound files | **Blocked: needs the sound files** |
-| 6 | 46 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
+| ✅ | 27–41 | — | Done. See work-log.md |
+| 1 | **42 — UI restyle 2: every other screen** | 41 (done) | **Next. Highest priority.** Draws the 6 screens not designed yet, gets them approved, then builds |
+| 2 | 43 — Sticker earned celebration | 34, 35 (done), 41 | Uses the approved vivid design. Silent until Epic 45 adds a sound |
+| 3 | 44 — Music soundtrack, music button & parent switch | Suno tracks (in), 41 | Unblocked: 5 MP3s are in `src/assets/music/` (2026-12-08). Prompts in music-soundtrack-design.md |
+| 4 | 45 — Sound effects | 44, sound files | **Blocked: needs the sound files** |
+| 5 | 46 — Weekly special stickers (52) | 35 (done), 43 | **Scope to confirm** (see epic); likely after release |
 
 ---
 
@@ -136,72 +135,6 @@ These shape several epics, so they are stated once here rather than buried:
 The product owner's first real-phone test (2026-11-25, Expo Go on Android) found one broken game, one crash and several usability gaps. These epics come **before Epics 33–36**. Epics 37–40 are all done (Bee Line touch, Exit crash and navigation, child setup, word lists and Instructions polish). They're numbered 37–40 so references to Epics 33–36 elsewhere stay valid.
 
 What worked well on the phone and needs no change: Honey Pot Flick plays well, word list add/edit/delete works, Parent View reports look great, and the Instructions screen looks good.
-
----
-
-### Epic 41 — UI Restyle 1: The "Honey Pop" Look, Plus the New Home
-
-**Highest priority (product owner, 2026-12-11).** The product owner found the current look dated ("2010 style") and approved a redesign after a full review round. The wireframes, style guide and screenshots are saved in [design/wireframes](./design/wireframes/README.md); the live canvas is linked there.
-
-#### Objective
-
-Replace the "Retro Arcade" theme with the approved "Honey Pop" design system, and rebuild Home to match the wireframe. Every later screen (Epic 42) builds on what this epic adds.
-
-#### User Stories
-
-- As a child, I want the app to look bright, soft and modern, with big friendly buttons and pictures that show me what each game is.
-- As a child, I want my stickers one tap away at the top of Home.
-- As a parent, I want the grown-up things tucked away so my child doesn't wander into them, but easy for me to find.
-
-#### Acceptance Criteria
-
-- **Theme:** `theme.ts` holds the style guide exactly (`screens/00-style-guide.png`):
-  - **Core colours:** Honey, Sky, Leaf, Violet, Peach, each with its darker "press edge" shade.
-  - **Light tones:** a soft and a light shade of each, plus the text colour to use on each light shade.
-  - **Accents:** Ink, Slate, White, Line, Mist, Orchid.
-  - **Ombres:** Sticker, Test and Meadow (spare).
-  - **Screen washes:** one two-tone wash per screen.
-  - **Sticker-tile rule:** Sky = everyday, Honey = holiday, Violet = mystery, Peach = Rare Mystery.
-
-  The old Retro Arcade colours are gone. Old theme names used across the app are mapped to the new ones, so nothing breaks before Epic 42 restyles them.
-- **No hard-coded colours:** a test fails if a file under `src/` uses a hex colour that isn't in `theme.ts`. Drawings in character art are the only exception.
-- **Fonts:** Fredoka (headings) and Nunito (body) are bundled with the app (`expo-font` and the Google Fonts packages), so they work offline. The app waits for the fonts before hiding the splash screen.
-- **Building blocks**, in `src/shared/ui/`:
-  - a screen wash background (gradient, `expo-linear-gradient`);
-  - pill buttons with the press edge, in each core colour and the two ombres;
-  - cards;
-  - chips;
-  - the coloured challenge switch;
-  - round icon buttons;
-  - simple rounded line icons (`react-native-svg`).
-- **Home matches `screens/01-home.png`:**
-  - **Top bar:** player chip (switch player), a "?" How to play button, and a Stickers ombre pill showing the sticker count.
-  - **Greeting:** Mama Bear, "Hi [name]!" and the streak chip. Never show a "0" streak.
-  - **Game row:** "Choose a game" is a sideways swipe row of same-size picture cards with a "Swipe for more →" hint. The chosen game gets a violet ring and a tick. It only shows games the family can play (Epic 36 hides Bee Line while locked). The "Coming soon" card shows only when there's room for it to peek.
-  - **Challenge switch:** each mode has its own colour (Easy leaf, Hard honey, Crazy! peach, Wild!! violet). **The fourth mode is labelled "Wild!!" everywhere a child sees it** (the switch, the game screen and How to play), instead of "Impossible!!". Only the label changes: the mode id stays `impossible`, so stored sessions and settings need no migration.
-  - **Bottom of Home:** the big honey Play button, the word-list link, and the Final Test pill (Test ombre: Violet, Sky, Peach; title only; only when unlocked).
-  - **No bottom tab bar.** A bright green **Grown-ups** tab at the bottom opens a pull-up drawer (`screens/02-home-grownups-drawer.png`). The drawer offers Progress, Word lists, Children and Family unlock; each goes through the existing parent PIN gate. Swiping up or tapping opens it; swiping down or tapping ✕ closes it.
-- **Fits every size:** `npm run smoke:layout` passes at 320×568, 375×667 and 768×1024. At 320 wide the game cards, challenge switch and drawer still fit without clipping.
-- **Accessible:** touch targets are at least 52px (44px for small round icon buttons). Every button has a label. The drawer and carousel respect reduced motion.
-- **Verified against the design:** screenshots of the new Home and the open drawer are checked side by side with the wireframe PNGs, and any differences are listed in the notes.
-- **Phone check:** the product owner tries Home and the drawer on a phone.
-
-#### Tasks
-
-- Add the font, gradient and SVG packages (Expo-compatible versions). Load fonts at startup.
-- Rewrite `theme.ts` with the Honey Pop tokens. Map the old keys, and add the hex-colour check test.
-- Build the shared building blocks.
-- Rebuild `HomeScreen` and add the grown-ups drawer. Move How to play and Stickers into the top bar; remove any bottom navigation.
-- Keep the game-choice and unlock rules in their pure, tested helpers (`playableGames`, `effectiveGame`).
-
-#### Decided
-
-- ~~The fourth challenge's name~~ **Decided (product owner, 2026-12-11): "Wild!!" on screen**, because "Impossible!!" didn't fit the switch. The internal id stays `impossible`. Renaming the id too would mean migrating every child's stored sessions for no visible gain, so it isn't planned.
-- ~~The Final Test ombre~~ **Decided (product owner, 2026-12-11): Violet, Sky, Peach**, so it differs from the green Grown-ups tab and the spare Meadow ombre. The wireframes are updated to match.
-
-#### Depends On
-
-The approved wireframes (done, 2026-12-11). Epic 36's unlock rules (done).
 
 ---
 

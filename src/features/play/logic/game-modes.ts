@@ -66,7 +66,7 @@ export const GAME_MODE_CONFIG: Record<GameMode, GameModeConfig> = {
     potDriftEscalationMs: 0,
   },
   impossible: {
-    label: 'Impossible!!',
+    label: 'Wild!!', // shown as "Wild!!"; the internal id stays 'impossible' (saved data uses it)
     description: 'A flash of a reveal, tons of decoy letters, and the pot speeds up the longer you take to aim.',
     bannerDurationMs: 900,
     decoyLetterCount: 8,

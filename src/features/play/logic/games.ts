@@ -14,8 +14,8 @@ export type GameConfig = {
 export const GAMES: GameId[] = ['honey-pot-flick', 'bee-line'];
 
 export const GAME_CONFIG: Record<GameId, GameConfig> = {
-  'honey-pot-flick': { label: '🍯 Honey Pot Flick' },
-  'bee-line': { label: '🐝 Bee Line' },
+  'honey-pot-flick': { label: 'Honey Pot Flick' },
+  'bee-line': { label: 'Bee Line' },
 };
 
 export function isGameId(value: string): value is GameId {

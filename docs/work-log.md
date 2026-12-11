@@ -2418,3 +2418,140 @@ On 2026-12-08 the product owner chose the free/paid split (the recommended one) 
 - **The Expo Go phone check was skipped** (the product owner was tired). It's listed in tech debt.
 
 Not met or left out: a real purchase, restore and refund haven't been tried. They need the store products set up and a development build. Not done: the Expo Go phone check, store console setup, a development build, and automatic removal of a refunded unlock (needs a server).
+
+---
+
+### Epic 41 — UI Restyle 1: The "Honey Pop" Look, Plus the New Home
+
+**Highest priority (product owner, 2026-12-11).** The product owner found the current look dated ("2010 style") and approved a redesign after a full review round. The wireframes, style guide and screenshots are saved in [design/wireframes](./design/wireframes/README.md); the live canvas is linked there.
+
+#### Objective
+
+Replace the "Retro Arcade" theme with the approved "Honey Pop" design system, and rebuild Home to match the wireframe. Every later screen (Epic 42) builds on what this epic adds.
+
+#### User Stories
+
+- As a child, I want the app to look bright, soft and modern, with big friendly buttons and pictures that show me what each game is.
+- As a child, I want my stickers one tap away at the top of Home.
+- As a parent, I want the grown-up things tucked away so my child doesn't wander into them, but easy for me to find.
+
+#### Acceptance Criteria
+
+- **Theme:** `theme.ts` holds the style guide exactly (`screens/00-style-guide.png`):
+  - **Core colours:** Honey, Sky, Leaf, Violet, Peach, each with its darker "press edge" shade.
+  - **Light tones:** a soft and a light shade of each, plus the text colour to use on each light shade.
+  - **Accents:** Ink, Slate, White, Line, Mist, Orchid.
+  - **Ombres:** Sticker, Test and Meadow (spare).
+  - **Screen washes:** one two-tone wash per screen.
+  - **Sticker-tile rule:** Sky = everyday, Honey = holiday, Violet = mystery, Peach = Rare Mystery.
+
+  The old Retro Arcade colours are gone. Old theme names used across the app are mapped to the new ones, so nothing breaks before Epic 42 restyles them.
+- **No hard-coded colours:** a test fails if a file under `src/` uses a hex colour that isn't in `theme.ts`. Drawings in character art are the only exception.
+- **Fonts:** Fredoka (headings) and Nunito (body) are bundled with the app (`expo-font` and the Google Fonts packages), so they work offline. The app waits for the fonts before hiding the splash screen.
+- **Building blocks**, in `src/shared/ui/`:
+  - a screen wash background (gradient, `expo-linear-gradient`);
+  - pill buttons with the press edge, in each core colour and the two ombres;
+  - cards;
+  - chips;
+  - the coloured challenge switch;
+  - round icon buttons;
+  - simple rounded line icons (`react-native-svg`).
+- **Home matches `screens/01-home.png`:**
+  - **Top bar:** player chip (switch player), a "?" How to play button, and a Stickers ombre pill showing the sticker count.
+  - **Greeting:** Mama Bear, "Hi [name]!" and the streak chip. Never show a "0" streak.
+  - **Game row:** "Choose a game" is a sideways swipe row of same-size picture cards with a "Swipe for more →" hint. The chosen game gets a violet ring and a tick. It only shows games the family can play (Epic 36 hides Bee Line while locked). The "Coming soon" card shows only when there's room for it to peek.
+  - **Challenge switch:** each mode has its own colour (Easy leaf, Hard honey, Crazy! peach, Wild!! violet). **The fourth mode is labelled "Wild!!" everywhere a child sees it** (the switch, the game screen and How to play), instead of "Impossible!!". Only the label changes: the mode id stays `impossible`, so stored sessions and settings need no migration.
+  - **Bottom of Home:** the big honey Play button, the word-list link, and the Final Test pill (Test ombre: Violet, Sky, Peach; title only; only when unlocked).
+  - **No bottom tab bar.** A bright green **Grown-ups** tab at the bottom opens a pull-up drawer (`screens/02-home-grownups-drawer.png`). The drawer offers Progress, Word lists, Children and Family unlock; each goes through the existing parent PIN gate. Swiping up or tapping opens it; swiping down or tapping ✕ closes it.
+- **Fits every size:** `npm run smoke:layout` passes at 320×568, 375×667 and 768×1024. At 320 wide the game cards, challenge switch and drawer still fit without clipping.
+- **Accessible:** touch targets are at least 52px (44px for small round icon buttons). Every button has a label. The drawer and carousel respect reduced motion.
+- **Verified against the design:** screenshots of the new Home and the open drawer are checked side by side with the wireframe PNGs, and any differences are listed in the notes.
+- **Phone check:** the product owner tries Home and the drawer on a phone.
+
+#### Tasks
+
+- Add the font, gradient and SVG packages (Expo-compatible versions). Load fonts at startup.
+- Rewrite `theme.ts` with the Honey Pop tokens. Map the old keys, and add the hex-colour check test.
+- Build the shared building blocks.
+- Rebuild `HomeScreen` and add the grown-ups drawer. Move How to play and Stickers into the top bar; remove any bottom navigation.
+- Keep the game-choice and unlock rules in their pure, tested helpers (`playableGames`, `effectiveGame`).
+
+#### Decided
+
+- ~~The fourth challenge's name~~ **Decided (product owner, 2026-12-11): "Wild!!" on screen**, because "Impossible!!" didn't fit the switch. The internal id stays `impossible`. Renaming the id too would mean migrating every child's stored sessions for no visible gain, so it isn't planned.
+- ~~The Final Test ombre~~ **Decided (product owner, 2026-12-11): Violet, Sky, Peach**, so it differs from the green Grown-ups tab and the spare Meadow ombre. The wireframes are updated to match.
+
+#### Depends On
+
+The approved wireframes (done, 2026-12-11). Epic 36's unlock rules (done).
+
+#### Revised: Implemented
+
+Built 2026-12-11.
+
+**What landed**
+
+- **Theme:** `theme.ts` now holds the Honey Pop style guide:
+  - the five core colours, each with its edge, soft, light and text shade;
+  - the accents (plus a grey `disabled` for not-ready buttons and a see-through white `glass`);
+  - the three ombres, the screen washes, the sticker-tile rule, the two illustration shades, fonts, radii and press-edge sizes.
+
+  The Retro Arcade colours are gone. The old `colors.*` names are mapped onto the new palette so the other screens keep working until Epic 42.
+- **No hard-coded colours:** `theme-colors.test.ts` scans `src/` and `app/` for hex colours outside `theme.ts`.
+  - Character art (`character-roster.ts`) is exempt.
+  - So are the 19 screens and components Epic 42 still has to restyle. That list can only shrink: the test fails if a listed file no longer exists or has no hex colours left.
+- **Fonts:** Fredoka and Nunito are bundled via `@expo-google-fonts`. The root layout waits for them, and falls back to the system font if loading fails.
+- **Building blocks** in `src/shared/ui/`:
+  - `HoneyPop.tsx`: `ScreenWash`, `EdgeButton` (press edge, any core colour or an ombre), `IconButton`, `Card`, `Chip`, `ColourSwitch` and `SectionLabel`.
+  - `Icon.tsx`: line icons.
+  - `HoneyPopArt.tsx`: the game card art from the wireframe, the sticker star, flame, Play triangle, graduation cap, coming-soon controller and the fading honeycomb backdrop.
+- **New Home:**
+  - **Top bar:** player chip, "?" and the Stickers ombre pill with a count badge (hidden at 0, "99+" over 99).
+  - **Greeting:** Mama Bear, "Hi {name}!" and the streak chip. A resting streak shows "zzz" on violet. New and lapsed streaks show no chip, so there's never a 0.
+  - **Game carousel:** a swipe row with a violet ring and tick on the chosen game, a coming-soon card, and the "Swipe for more →" hint shown only when the cards overflow.
+  - **Challenge switch:** "Wild!!" is used everywhere a child sees the fourth mode.
+  - **Play and Final Test:** the honey Play button, a "Words: {list}" link (or "Pick words" when no list is chosen) and the Test-ombre Final Test.
+  - **Grown-ups:** a bright green tab that opens the drawer (Progress, Word lists, Children, Family unlock, and Exit on Android). Tap or swipe up to open; tap ✕, tap the dimmed area, or drag or fling down to close. The Android back key closes it.
+- **Pure logic with tests** in `src/features/home/logic/home-display.ts`: mode colours, card blurbs, the streak chip, the sticker badge, the greeting, when the carousel overflows, the drawer tiles, and the drawer open/close drag thresholds.
+
+**Judgment calls**
+
+- **Word lists in the drawer has no lock,** matching today: `/lists` was never PIN-gated. The drawer line reads "Locked ones ask for the PIN", and only Progress, Children and Family unlock show a lock. The wireframe says each tile asks for the PIN. Gating word lists would be a product change, so it wasn't made.
+- **No `expo-splash-screen`:** the app draws nothing until the fonts load (usually a few frames) instead of holding the native splash.
+- **The drawer is an overlay on Home, not a Modal,** so it can slide and be dragged. While it's open, Home is hidden from screen readers.
+- **The coming-soon card is always last in the row.** At 320 wide you swipe to see it, rather than it being hidden.
+- **Small tidy-ups:**
+  - The game names lost their emoji (they now sit under the picture).
+  - The old `StickerAlbumButton` and its now-unused streak helpers (`getAlbumStreakLabel`, `getAlbumAccessibilityLabel`) were deleted, with their 7 tests.
+  - The old `colors.accent` (success feedback) maps to violet, not peach, so a right answer can't look like the peach "miss".
+- **Spacing:** Home was tightened slightly against the wireframe (Mama Bear 80px, card art 86px tall) so Play shows above the Grown-ups tab on a 375×667 phone.
+
+**Side by side with the wireframes:** Home (01) and the drawer (02) match in layout, colours, fonts and art. The differences:
+- Mama Bear shows the current emoji badge until real art exists.
+- The drawer subtitle wording differs (see above).
+- On a tablet the content keeps a 480px column, centred.
+
+**Verification**
+
+- Tests went from 395 to 401: 13 new, and 7 removed with the dead streak helpers.
+- `npx tsc --noEmit` is clean.
+- The web export builds, and `npm run smoke:layout` passes at all 3 sizes.
+- A scripted headless-Chrome run passed 149/149 checks at 320×568, 375×667 and 768×1024:
+  - every Home control is present, inside the screen and ≥44px tall;
+  - the "Wild!!" label, the streak chip and the Fredoka font;
+  - switching the challenge and the game;
+  - opening and closing the drawer, with every tile on screen;
+  - Progress going through the PIN gate;
+  - no JavaScript errors;
+  - the variants: a locked family (no Bee Line card or Final Test), a resting streak, a new player (no chip or badge), and the album opening.
+- I looked at the screenshots of Home, the drawer and the 8 screens not restyled yet (still readable on the interim colours).
+- The Android bundle builds (2,131 modules, no errors).
+- `/code-review` found 5 real issues, all fixed:
+  - success and miss feedback looked too similar;
+  - the disabled button nearly vanished;
+  - a drag-to-close made the drawer jump;
+  - the word-list link was missing with no list chosen;
+  - TalkBack could reach Home behind the drawer.
+
+Not met or left out: the phone check of Home and the drawer (owed by the product owner). Not done: every other screen (Epic 42); real Mama Bear art.
+

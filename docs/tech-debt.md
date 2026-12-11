@@ -7,7 +7,7 @@ Everything a completed epic left unfinished, deferred, or flagged. It's grouped 
 - When an item is resolved, move it to **Resolved** at the bottom with the epic or commit that fixed it. Don't just delete it.
 - To schedule an item, turn it into an epic in the roadmap and note the epic number here.
 
-Last full sweep: Epics 1–40, 2026-12-08.
+Last full sweep: Epics 1–41, 2026-12-11.
 
 ---
 
@@ -44,7 +44,7 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
 - [ ] **Bee Line details:** Crazy!/Impossible!! decoys, the wrong-letter scatter, the timeout firework, and villain and score-popup visuals. Can a 5-year-old's finger steer to a 40px tile? Does the lead distance feel right? Is the wrong-letter bump zone forgiving enough? *(Epics 29, 37)*
 - [ ] **Bee Line at 320×568 (a small phone), Crazy!/Impossible!!:** tiles sit at the 40px minimum with 80px spacing. If that's too tight, the fallback is fewer decoys on small phones (one config change). *(Epic 29)*
 - [ ] **Bee Line snake feel-tuning:** `HEAD_PICKUP_RADIUS_PX` (0.75 × tile) and `TRAIL_SEGMENT_SPACING_PX` (0.6 × tile) need a playtest with a child. *(Epic 19.5)*
-- [ ] **Home screen:** legibility of the streak chip on the Sticker Album button, and the tablet (768×1024) layout. *(Epics 26, 27)*
+- [ ] **Home on a tablet (768×1024):** the new Home keeps a centred 480px column; check it doesn't look lost. *(Epics 26, 27, 41)*
 - [ ] **Tablet screenshots** of the parent and family screens. *(Epic 30)*
 - [ ] **Grace-day "rest" colour:** compare the `rest` tone with `muted` on a real device. *(Epic 26)*
 - [ ] **Sticker album on a phone (about 320pt wide):** scrolling the expanded 50-slot album, the "+ N more to discover" / "Show fewer" button, the gold shimmer on many earned milestones, and whether placeholder emoji (🥋 🛹 🧚 🤹) show on older Android. Also check whether the black bars on the hex slots' left and right edges (seen in the web render, pre-existing `Hexagon`) show on a device. Then the earn flow over several real days. *(Epic 34)*
@@ -64,6 +64,17 @@ Android only so far; nothing has been tried on an iPhone or a tablet yet.
   - what a refund does (see section 4). *(Epic 36)*
 - [ ] **Holiday stickers on a phone:** during Winter Holidays (1–30 Dec) the first play of the day gives a Winter sticker, and the album shows Winter first with its gold "Here now" note. Play on 31 Dec and 1 Jan to see New Year take over across the year change. Check the 🗓️/🎉 notes and the holiday emoji (⛄ ☕ 🔔 🎁 🎆 🥳 …) show on older Android. *(Epic 35)*
 - [ ] **Age-based grace on a phone:** the "zzz" resting chip on Home and the nap banner in the Sticker Album during a long break, and the Parent View "Add … birth month and year" prompt for a child with no age. *(Epic 33)*
+- [ ] **New Home and Grown-ups drawer on a phone (Android, then iPhone):**
+  - fonts load (rounded Fredoka headings);
+  - the game row swipes and snaps;
+  - the challenge switch and Play are easy to hit;
+  - Play shows above the green tab on a small phone;
+  - swipe up on the tab opens the drawer, and drag or fling down closes it without a jump;
+  - the Android back key closes the drawer, then asks to leave;
+  - Exit is inside the drawer (Android);
+  - Progress, Children and Family unlock ask for the PIN; Word lists doesn't;
+  - TalkBack can't reach Home behind the open drawer. *(Epic 41)*
+- [ ] **The interim colours on the screens not restyled yet** (game screens, album, parent and family screens) read OK until Epic 42, especially the grey not-ready button and the violet success feedback. *(Epic 41)*
 - [ ] **Android frame-smoothness smoke test.** Blocked until at least one real sprite sheet exists. *(Epic 12)*
 - [ ] **Audio on a real device:** music loop, rate ramp and stop behaviour. Blocked until real audio files exist. *(Epics 20, 22, 23)*
 
@@ -109,12 +120,15 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **`npm audit` reports 5 vulnerabilities (1 critical) after the SDK 58 upgrade.** Not reviewed; most are likely in dev tooling. *(SDK 58 upgrade)*
 - [ ] **Blank screen if the saved family can't be read.** `loadFamily` in `family-store.ts` has no error handling, so if AsyncStorage or `JSON.parse` throws, `isHydrated` never becomes true. Launch already waited on it; since Epic 39 the parent gate and setup do too. Recovery means deciding what to do with unreadable data (keep a copy, start empty and warn the parent), so it wasn't changed here. *(Epic 39 review)*
 - [ ] **"Your family" step is skipped if the app closes mid-setup.** After the first child is saved, a restart goes Home (normal launch routing). The parent can still add siblings via Parent View → Manage children → "+ Add another child". A "setup finished" flag set by "Done" would fix it if parents miss it. *(Epic 39 review)*
-- [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm`, `HomeScreen` and others); new code uses `theme.colors.text`. Sweep them in one pass. *(Epic 39 review, pre-existing)*
+- [ ] **Hard-coded `#111111` borders** remain across older screens (`ParentSetupScreen`'s card, `ChildForm` and others). Home's are gone (Epic 41); the rest go in Epic 42's restyle, enforced by the hex-colour test. *(Epic 39 review, pre-existing)*
 - [ ] **Age is worked out from birth month and year only** (birthday counted as the 1st of the month), so a child's grace allowance can switch up to a month early. Fine for streaks; revisit only if age is used for anything stricter. *(Epic 33)*
 - [ ] **A refunded unlock is never taken away.** With no server, the app can't tell a refund from a parent signed into a different store account, so it never removes an unlock (locking a child out by mistake is worse). Doing it properly needs server-side receipt checks, which conflicts with offline-first. *(Epic 36)*
 - [ ] **Developer test switch** on the Family unlock screen shows whenever `__DEV__` is true (Expo Go and development builds). Check it doesn't appear in a release build before submitting. *(Epic 36)*
 - [ ] **Album open past midnight:** the album works out "today" when it opens, so if it's left open overnight its holiday notes and order update only when it's next opened. Minor. *(Epic 35 review)*
 - [ ] **Album expanded state isn't reset** when the album closes, so "Show fewer" disappears once a section has 5 or fewer left. Minor. *(Epic 34 review)*
+- [ ] **19 files still have hard-coded colours** and are listed in `NOT_RESTYLED_YET` in `src/shared/lib/theme-colors.test.ts`. Epic 42 moves each onto the theme and deletes it from the list. *(Epic 41)*
+- [ ] **No native splash hold while fonts load:** the root layout draws nothing for a few frames instead. Add `expo-splash-screen` if the blank flash shows on a phone. *(Epic 41)*
+- [ ] **Mama Bear on Home is still the emoji badge** (no character art yet); the wireframe draws a placeholder circle too. *(Epic 41)*
 - [ ] **Time spent practising** in Parent View needs session end times, which aren't recorded yet. *(Epic 32)*
 
 ## 5. Open product/UX decisions
@@ -128,8 +142,9 @@ Everything below is wired and fails silently until files are dropped in and regi
 - [ ] **Data surviving a reinstall or a new device** needs cloud storage. It's out of scope for an offline-first app and listed under "Deferred" in the roadmap. *(Epic 25)*
 - [ ] **Private word lists per child?** Shared only, for now. *(Epic 31)*
 - [ ] **Picture PIN per child**, to stop siblings playing as each other? Not now; revisit if parents ask. *(Epic 30)*
-- [ ] **Home: Final Test and Sticker Album side by side** (built) or stacked? UX to confirm the streak chip doesn't compete with Play. *(Epic 27)*
 - [ ] **Stakeholder review package** (before/after screenshots at 3 sizes) for Epic 27 was skipped; the product owner is producing it separately. *(Epic 27)*
+
+- [ ] **Should Word lists be PIN-gated?** It isn't today, so the Grown-ups drawer shows no lock on it, though the wireframe says every tile asks for the PIN. *(Epic 41)*
 
 ## 6. Docs and housekeeping
 
@@ -141,7 +156,7 @@ Everything below is wired and fails silently until files are dropped in and regi
   - make an EAS development build (purchases don't run in Expo Go);
   - add in-app purchases to the store privacy labels.
   *(Epic 36)*
-- [ ] **Free disk space on C: is very low** (about 200 MB on 2026-12-08). Builds and the dev server can fail. Empty the Recycle Bin and check OneDrive's local copies. *(Epic 36 session)*
+- [ ] **Free disk space on C: is very low** (about 200 MB on 2026-12-08; it hit 0 during Epic 41's dev server run on 2026-12-11, and clearing the npm cache and scratch builds got back to ~250 MB). Builds and the dev server can fail. Empty the Recycle Bin and check OneDrive's local copies. *(Epic 36 session, Epic 41)*
 - [ ] **Web-only checks miss native bugs.** Bee Line touch (Epic 37) and the Exit crash (Epic 38) both passed every web check. Consider a short phone check (or an Android emulator with Maestro/Detox) as part of "done" for any epic that changes gestures or navigation.
 
 ---
@@ -172,3 +187,4 @@ Items flagged by earlier epics and later fixed. Kept for traceability.
 - ~~Exit button crashes on the phone~~: Exit removed from game screens; Android-only Exit with a confirm on Home. Epic 38 (phone-confirmed 2026-11-26).
 - ~~`expo` and `expo-constants` a patch behind SDK 54~~: superseded by the SDK 58 upgrade, 2026-11-26.
 - ~~`docs-private/LICENSE` was the Unlicense~~: replaced with the same proprietary notice as the main repo, 2026-11-25.
+- ~~Home: Final Test and Sticker Album side by side or stacked?~~: replaced by the Honey Pop Home (Stickers in the top bar, Final Test below Play), Epic 41.
