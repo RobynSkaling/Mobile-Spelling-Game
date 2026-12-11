@@ -115,7 +115,7 @@ These shape several epics, so they are stated once here rather than buried:
 6. **Launch model: a one-time unlock for the whole family** (product owner, 2026-12-08). No subscription or packs at launch. Still to decide before Epic 36 starts: what's free and what's paid (see Epic 36).
 7. **Stickers (product owner, 2026-12-08):** holiday stickers can't be earned after their window closes; the core set is "The Buzz Bunch"; sticker pacing (80/20 common/rare, milestones at 3, 7, 14, 30, 60 and 100 days, 5 mystery slots) is approved. Holidays for other countries (by region, time zone or public holidays) come after release as content updates.
 8. **Audio (product owner, 2026-12-08):** the Final Test stays silent. Sound effects get their own epic (Epic 45).
-9. **UI redesign (product owner, 2026-12-11):** the "Honey Pop" wireframes are approved as the new look and come before all other remaining work (Epics 41–42). Future epics were renumbered to make room: music is now Epic 44 (was 41), sound effects Epic 45 (was 42), weekly stickers Epic 46 (was 44). The sticker celebration stays Epic 43 and uses the approved vivid design.
+9. **UI redesign (product owner, 2026-12-11):** the "Honey Pop" wireframes are approved as the new look and come before all other remaining work (Epics 41–42). Future epics were renumbered to make room: music is now Epic 44 (was 41), sound effects Epic 45 (was 42), weekly stickers Epic 46 (was 44). The sticker celebration stays Epic 43 and uses the approved vivid design. Follow-up decisions the same day: the fourth challenge is labelled "Wild!!" (label only; the mode id stays `impossible`), and the Final Test ombre is Violet, Sky, Peach.
 
 ### Sequencing
 
@@ -178,8 +178,8 @@ Replace the "Retro Arcade" theme with the approved "Honey Pop" design system, an
   - **Top bar:** player chip (switch player), a "?" How to play button, and a Stickers ombre pill showing the sticker count.
   - **Greeting:** Mama Bear, "Hi [name]!" and the streak chip. Never show a "0" streak.
   - **Game row:** "Choose a game" is a sideways swipe row of same-size picture cards with a "Swipe for more →" hint. The chosen game gets a violet ring and a tick. It only shows games the family can play (Epic 36 hides Bee Line while locked). The "Coming soon" card shows only when there's room for it to peek.
-  - **Challenge switch:** each mode has its own colour (Easy leaf, Hard honey, Crazy! peach, fourth mode violet). The fourth mode's label waits on the product owner (open question); the stored mode id doesn't change.
-  - **Bottom of Home:** the big honey Play button, the word-list link, and the Final Test pill (Test ombre, title only, only when unlocked).
+  - **Challenge switch:** each mode has its own colour (Easy leaf, Hard honey, Crazy! peach, Wild!! violet). **The fourth mode is labelled "Wild!!" everywhere a child sees it** (the switch, the game screen and How to play), instead of "Impossible!!". Only the label changes: the mode id stays `impossible`, so stored sessions and settings need no migration.
+  - **Bottom of Home:** the big honey Play button, the word-list link, and the Final Test pill (Test ombre: Violet, Sky, Peach; title only; only when unlocked).
   - **No bottom tab bar.** A bright green **Grown-ups** tab at the bottom opens a pull-up drawer (`screens/02-home-grownups-drawer.png`). The drawer offers Progress, Word lists, Children and Family unlock; each goes through the existing parent PIN gate. Swiping up or tapping opens it; swiping down or tapping ✕ closes it.
 - **Fits every size:** `npm run smoke:layout` passes at 320×568, 375×667 and 768×1024. At 320 wide the game cards, challenge switch and drawer still fit without clipping.
 - **Accessible:** touch targets are at least 52px (44px for small round icon buttons). Every button has a label. The drawer and carousel respect reduced motion.
@@ -194,10 +194,10 @@ Replace the "Retro Arcade" theme with the approved "Honey Pop" design system, an
 - Rebuild `HomeScreen` and add the grown-ups drawer. Move How to play and Stickers into the top bar; remove any bottom navigation.
 - Keep the game-choice and unlock rules in their pure, tested helpers (`playableGames`, `effectiveGame`).
 
-#### Open Questions
+#### Decided
 
-- **The fourth challenge's name:** "Wild!!" (wireframe), "Mega!!", "Bonkers!!" (with "Tricky" for Hard), or keep "Impossible!!" in smaller text? The product owner is deciding in the canvas. Label only.
-- **The Final Test ombre:** keep Violet, Sky, Leaf, or switch to Violet, Sky, Peach so it differs from the spare Meadow ombre? Recommendation: Violet, Sky, Peach.
+- ~~The fourth challenge's name~~ **Decided (product owner, 2026-12-11): "Wild!!" on screen**, because "Impossible!!" didn't fit the switch. The internal id stays `impossible`. Renaming the id too would mean migrating every child's stored sessions for no visible gain, so it isn't planned.
+- ~~The Final Test ombre~~ **Decided (product owner, 2026-12-11): Violet, Sky, Peach**, so it differs from the green Grown-ups tab and the spare Meadow ombre. The wireframes are updated to match.
 
 #### Depends On
 

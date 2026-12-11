@@ -3,7 +3,7 @@
 These are the approved redesign wireframes (December 2026), saved here so the originals stay under version control. Epics 41 and 42 in the roadmap build them into the app.
 
 - **Live, editable version:** the "Mama Bear's Spelling Bee — UI Redesign Wireframes" canvas on claude.ai (private to the product owner): https://claude.ai/artifact/7qjTHjLr1JK91zMSpB4DMA
-- **This folder is the frozen copy** of that canvas as of 2026-12-11 (canvas version `1797024443-25b8`). If the canvas changes later, copy it here again and commit, so git shows what changed.
+- **This folder is the frozen copy** of that canvas as of 2026-12-11 (canvas version `1797025308-a5b5`). If the canvas changes later, copy it here again and commit, so git shows what changed.
 
 ## What's here
 
@@ -28,10 +28,10 @@ These are the approved redesign wireframes (December 2026), saved here so the or
 - **Home splits kids and grown-ups:** kid things at the top (Stickers, How to play), grown-up things in a pull-up drawer at the bottom behind the PIN. The bottom tab bar is gone.
 - **Games are a swipe row** of same-size picture cards, so new games slot in later.
 
-## Still open (product owner to decide)
+## Decided after the review (2026-12-11)
 
-- The fourth challenge's name: "Wild!!" in the wireframe for now (was "Impossible!!").
-- The Final Test ombre: Violet, Sky, Leaf for now; Violet, Sky, Peach is suggested so it doesn't look like the spare Meadow ombre.
+- **The fourth challenge is labelled "Wild!!"** on screen ("Impossible!!" was too long for the switch). Inside the app the mode keeps its existing id, `impossible`, so no saved data changes.
+- **The Final Test ombre is Violet, Sky, Peach**, so it differs from the green Grown-ups tab and the spare Meadow ombre.
 
 ## Not drawn yet
 
